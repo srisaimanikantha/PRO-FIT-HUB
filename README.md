@@ -1,186 +1,413 @@
-# PRO-FIT HUB — 3D Animated Fitness E-Commerce with Product AI Assistant
+<div align="center">
 
-> **Tagline:** BUILD YOUR BODY. UPGRADE YOUR PERFORMANCE.  
-> **Footer:** PRO-FIT HUB: YOUR FITNESS. YOUR POWER. YOUR STORE.
+# 💪 PRO-FIT HUB
 
-A frontend portfolio e-commerce application built with **React (Vite)**, **React Router**, **Context API**, **LocalStorage**, **lucide-react**, CSS 3D transforms/parallax, and lazy-loaded **@react-three/fiber** + **@react-three/drei**.
+### BUILD YOUR BODY. UPGRADE YOUR PERFORMANCE.
+
+A frontend portfolio e-commerce app for fitness supplements, gym apparel, footwear and equipment, built for the Indian market.
+
+![Version](https://img.shields.io/badge/version-2.0.0-ff7a1a?style=for-the-badge)
+![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-5.4.21-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![React Router](https://img.shields.io/badge/React_Router-6.30.6-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-0.169.0-000000?style=for-the-badge&logo=threedotjs&logoColor=white)
+![Backend](https://img.shields.io/badge/backend-none-8a2be2?style=for-the-badge)
+![Storage](https://img.shields.io/badge/storage-localStorage-gold?style=for-the-badge)
+
+**`132 products` · `7 categories` · `33 brands` · `₹ INR pricing`**
+
+</div>
 
 ---
 
-## Quick Start
+## 📑 Table of Contents
+
+- [Overview](#-overview)
+- [Tech Stack](#-tech-stack)
+- [Key Features](#-key-features)
+- [Quick Start](#-quick-start)
+- [Environment Variables](#-environment-variables)
+- [Project Structure](#-project-structure)
+- [Routes](#-routes)
+- [Demo Accounts & Coupons](#-demo-accounts--coupons)
+- [Client-Side Data (`localStorage`)](#-client-side-data-localstorage)
+- [Image & Asset Pipeline](#-image--asset-pipeline)
+- [Deployment](#-deployment)
+- [Portfolio Disclaimer](#-portfolio-disclaimer)
+
+---
+
+## 🔥 Overview
+
+**PRO-FIT HUB** (`srisaimanikantha/PRO-FIT-HUB`, `v2.0.0`) is a frontend-only fitness e-commerce web application covering supplements, gym apparel, footwear and equipment. It runs **entirely in the browser** with `localStorage` persistence and no backend.
+
+Highlights:
+
+- 🛒 Full shopping flow: browse → quick view → cart → coupons → checkout → invoice
+- 🎬 CSS 3D animations, a custom velocity-aware desktop cursor and lazy-loaded Three.js WebGL product viewing
+- 🤖 Dual AI shopping assistants that work **offline by default**, with optional serverless proxy support
+- 🧾 GST-style invoicing and customer order cancellation with automatic stock restoration
+- 🛡️ Role-protected Admin Dashboard for catalog, orders and users
+- 📱 Responsive from `320px` phones up to `4K` TVs, including keyboard D-pad spatial focus navigation
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | React `18.3.1`, React Router DOM `6.30.6`, Context API + Hooks, HTML5, CSS3 |
+| **Styling** | Vanilla CSS with `tokens.css` design tokens and mobile-first `responsive.css` (`320px` → `4K`), keyboard D-pad spatial focus navigation |
+| **Build & Tooling** | Vite `5.4.21`, `@vitejs/plugin-react` `4.7.0` |
+| **Icons** | `lucide-react` `0.460.0`, wrapped uniformly in `src/components/Icon.jsx` |
+| **3D & Motion** | CSS 3D transforms and keyframes, `IntersectionObserver`, custom mouse parallax (`Hero.jsx`), lazy-loaded `three` `0.169.0`, `@react-three/fiber` `8.18.0`, `@react-three/drei` `9.122.0` |
+| **Image Tooling** | `sharp` `0.35.6` (CLI scripts for `800x800` WebP conversion and background-removed hero cutouts) |
+| **Hosting** | Static SPA rewrites via `vercel.json` and `public/_redirects` |
+
+> **No backend. No Tailwind. No Bootstrap.**
+
+---
+
+## ✨ Key Features
+
+<details open>
+<summary><b>1. Hero Experience</b> (<code>Hero.jsx</code>)</summary>
+
+<br>
+
+| Component | Description |
+|---|---|
+| `ArenaBackground.jsx` | Dual volumetric spotlight beams (purple and orange), opacity-cycling radial aura (`purple → orange → cyan`), gold dust particles, glossy arena floor, desktop cursor spotlight/trail and a text-readability scrim |
+| `FeaturedSpotlight.jsx` | 3.5s auto-rotating centerpiece cycling through 6 category best-sellers: `PROTEIN`, `CREATINE`, `PRE-WORKOUT`, `SHOES`, `CLOTHING`, `EQUIPMENT`. Uses transparent WebP hero cutouts (glossy circular disc fallback), glowing circular platform, mirrored reflection, synced info tag (`₹` price, discount badge, `SHOP` CTA), dot controls and floating corner satellites (`4` desktop / `3` tablet / `2` mobile) |
+| `PowerRoll.jsx` | Dual opposite-direction infinite marquees (`PROTEIN POWER` and `CREATINE POWER`) synced live with `StoreContext` |
+
+</details>
+
+<details open>
+<summary><b>2. Storefront & Catalog</b> (<code>Home.jsx</code>, <code>Shop.jsx</code>, <code>ProductDetails.jsx</code>)</summary>
+
+<br>
+
+- **7 Categories** in a 3D tilt Bento Grid (`CategoryCard.jsx`): Protein, Performance, Health, Clothing, Shoes, Equipment, Accessories, plus a Shop All CTA
+- **33 Fitness Brands** in a 3D gradient Brand Showcase (`BrandShowcase.jsx`) with group tabs, spotlight cards, top-3 product chips and "+N more" filtering
+- **132 Catalog Products** (`src/data/products.js`) with search, category / brand / price / dietary filters, sort controls, quick view, wishlist and a Mini-Cart Drawer
+- **3D Product Viewer** (`Product3DViewer.jsx` + optional `ProductGLBCanvas.jsx`):
+  - Drag-to-rotate, zoom, auto-rotate toggle and angle snaps
+  - Optional WebGL rendering of `/public/models/<slug>.glb`
+  - Falls back cleanly to CSS 3D drag-to-rotate multi-angle viewing when no `.glb` exists
+
+</details>
+
+<details open>
+<summary><b>3. Custom Power Cursor</b> (<code>PowerCursor.jsx</code>)</summary>
+
+<br>
+
+Active on **desktop fine-pointer devices only** (`(hover: hover) and (pointer: fine)`):
+
+- Velocity-stretching glass ring and spark comet trail
+- Click shockwaves
+- Magnetic pull on **Add to Cart** buttons
+- `data-cursor` context morphing: `VIEW`, `DRAG`, `PAUSE`, wishlist heart and a disabled state
+- Auto-hidden inside inputs and selects
+
+</details>
+
+<details open>
+<summary><b>4. Dual AI Assistant System</b> (<code>src/ai/</code>)</summary>
+
+<br>
+
+| Assistant | Files | Scope & Behavior |
+|---|---|---|
+| **Product-Scoped AI** | `productAssistant.js`, `aiProvider.js` | Lives on `/product/:id`. Answers strictly from the active product's JSON (ingredients, nutrition, usage, pricing, FAQs) with **zero cross-product leakage** and non-medical supplement disclaimers. Runs offline via `LocalProvider`, or through an optional serverless proxy (`VITE_AI_ENDPOINT`) |
+| **Site-Wide Shopping AI** | `siteAssistant.js`, `siteAiProvider.js`, `SiteChatWidget.jsx` | Floating chat widget on `/` and `/shop`. Handles budget queries, category/goal recommendations, coupon help and order lookup, with clickable embedded product cards (`View` / `Add to cart`). Optional proxy via `VITE_SITE_AI_ENDPOINT` |
+
+</details>
+
+<details open>
+<summary><b>5. Checkout, Orders, Cancellation & Invoices</b></summary>
+
+<br>
+
+- **Cart & Promo Coupons** (`src/data/coupons.js`): `FIT500`, `WELCOME10`, `BEAST15`, `GEAR200`
+- **Simulated Checkout** (`/checkout`):
+  - **UPI**: ID validation or app chips
+  - **Credit / Debit Card**: Luhn check and future-expiry check. The full card number and CVV are **never persisted**; only the masked last-4 and card type are stored
+  - **Net Banking**
+  - **Cash on Delivery**
+- **Thank-You Page** (`/order-success/:orderId`): 3D spinning gold/green checkmark coin, confetti bursts, PRO Points summary, live delivery timeline stepper, and copyable Order ID / TXN ID
+- **Invoice** (`/invoice/:orderId`): printable GST-style receipt view
+- **Profile & Order Cancellation** (`/profile`):
+  - Filterable Order History: `All`, `Active`, `Delivered`, `Cancelled`
+  - Expandable status timeline
+  - Modal cancellation for `confirmed` / `processing` orders, which **automatically restores product stock**
+
+</details>
+
+<details open>
+<summary><b>6. Role-Based Auth & Admin Dashboard</b> (<code>AuthContext.jsx</code>, <code>AdminDashboard.jsx</code>)</summary>
+
+<br>
+
+Protected `/admin` route with:
+
+- Clickable KPI stat cards
+- Product catalog table with a **missing-image filter**
+- `AdminProductEditModal.jsx` with custom base64 image upload
+- Delete confirmation with a **6-second Undo toast**
+- Quick stock and price controls
+- Order status workflow (`AdminViewOrderModal.jsx`)
+- User management (`AdminUserDrawer.jsx`)
+
+</details>
+
+---
+
+## 🚀 Quick Start
+
+**Prerequisites:** Node.js 18+ and npm.
+
 ```bash
+# 1. Clone the repository
+git clone https://github.com/srisaimanikantha/PRO-FIT-HUB.git
+cd PRO-FIT-HUB
+
+# 2. Install dependencies
 npm install
+
+# 3. Start the dev server
 npm run dev
 ```
 
-## Demo Authentication (LocalStorage Prototype — Not Production-Secure)
-- **Admin Login:** `Mani@admin.com` / `admin123` → redirects to `/admin`
-- **User Login:** `Mani@user.com` / `user123` → redirects to `/`
+Open the URL printed by Vite (typically `http://localhost:5173`).
 
-## Coupons Included
-- `FIT500` — Flat ₹500 OFF (min purchase ₹2,000)
-- `WELCOME10` — 10% OFF (min purchase ₹1,000)
-- `BEAST15` — 15% OFF (min purchase ₹3,000)
-- `GEAR200` — Flat ₹200 OFF (min purchase ₹1,500)
+### Available Scripts
 
----
-
-## Product AI Assistant Architecture (`src/ai/`)
-- **Default (`LocalProvider` in `src/ai/aiProvider.js`):** Runs 100% offline using keyword/synonym intent matching and fuzzy FAQ scoring in `src/ai/productAssistant.js`. Strictly scoped to the active product, refuses off-topic/other-product questions, states honestly when a field is missing, and includes a non-medical disclaimer for supplements.
-- **Optional (`RemoteProvider`):** Set `VITE_AI_ENDPOINT` in `.env` to point to your own backend/serverless proxy (Cloudflare Worker, Vercel Edge Function, or Express API) that holds your Claude / Gemini / OpenAI API key. **Never put LLM API keys in frontend React code.**
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Production build to `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run check-images` | Audit missing product photos and regenerate `IMAGE_CHECKLIST.md` (`scripts/check-images.js`) |
+| `npm run import-images` | Fuzzy-match raw files from `incoming-images/`, convert to `800x800` WebP via `sharp`, move originals to `incoming-images/done/` (`scripts/import-images.js`) |
+| `npm run make-cutouts` | Remove light/white backgrounds using `sharp` edge flood-fill and write transparent WebPs to `public/images/hero-cutouts/` (`scripts/make-cutouts.js`) |
 
 ---
 
-## Manual Assets You Can Download & Replace
-Currently, all 132 products and the male athlete hero use clean generated temporary SVG visuals (`public/images/products/*.svg` and `public/characters/athlete-hero.svg`).
+## 🔐 Environment Variables
 
-### 1. 3D GLB Models
-- **Realistic Male Athlete Cutout (Optional Hero Upgrade):** Download or export a transparent cutout of a muscular male athlete (`.png` / `.webp`) and save it at:
-  `public/characters/athlete-hero.png` (or `public/characters/athlete-hero.webp`).
-  *(When omitted, the Hero automatically displays the animated **Gym Power Stage** with Olympic barbell lift loop, spinning 20 KG plates, kettlebell swing, ECG heartbeat, and rep counter HUD—no placeholder instructions appear on the live storefront.)*
-- **Optional Hero 3D Model:** Place a rigged male athlete GLB at `public/models/athlete.glb` (Hero lazy-loads `@react-three/fiber` + `@react-three/drei` with slow auto-rotate & drag-to-rotate, using the PNG as fallback).
-- **Alternate Hero Themes (one CSS class on `<Hero themeClass="..." />`):**
-  - Default: Charcoal `#0B0B0F` → `#16161D` with Orange/Red/Gold glow
-  - `theme-royal`: Deep purple `#2A0A4A` → electric blue `#0A3CFF` with Gold glow
-  - `theme-light`: White `#FFFFFF` → silver background with purple/blue glow and dark text
-- **Optional Product 3D Models:** Place any product GLB at `public/models/<slug>.glb` (Product3DViewer automatically upgrades from the 360° CSS 3D Multi-Angle Viewer to WebGL GLB).
-- **Free Sources & Licence Notes:**
-  - **Unsplash** (https://unsplash.com) & **Pexels** (https://pexels.com): Free for commercial/portfolio use without attribution required; verify brand trademarks before commercial launch.
-  - **Pixabay** (https://pixabay.com): Pixabay Content License (free for portfolio use).
-  - **Sketchfab** (https://sketchfab.com) & **Adobe Mixamo** (https://www.mixamo.com): Filter Sketchfab by CC0 or CC-BY (credit creator if CC-BY), auto-rig in Mixamo, export as `.glb` via Blender.
+Both variables are **optional**. Without them, both AI assistants run fully offline using their local providers.
 
-### 2. Product Images Checklist (132 Products)
-| ID | Product | Brand | Target Real Image Filename |
-| :--- | :--- | :--- | :--- |
-| `mb-1` | Biozyme Performance Whey | MuscleBlaze | `public/images/products/muscleblaze-biozyme-performance-whey.webp` (temp: `muscleblaze-biozyme-performance-whey.svg`) |
-| `mb-2` | Whey Gold 100% Isolate | MuscleBlaze | `public/images/products/muscleblaze-whey-gold-100-isolate.webp` (temp: `muscleblaze-whey-gold-100-isolate.svg`) |
-| `mb-3` | Raw Whey Protein 80% | MuscleBlaze | `public/images/products/muscleblaze-raw-whey-protein-80.webp` (temp: `muscleblaze-raw-whey-protein-80.svg`) |
-| `mb-4` | Creatine Monohydrate CreAMP | MuscleBlaze | `public/images/products/muscleblaze-creatine-monohydrate-creamp.webp` (temp: `muscleblaze-creatine-monohydrate-creamp.svg`) |
-| `mb-5` | Pre Workout 300 Explosive | MuscleBlaze | `public/images/products/muscleblaze-pre-workout-300-explosive.webp` (temp: `muscleblaze-pre-workout-300-explosive.svg`) |
-| `mb-6` | Super Gainer XXL + Omega-3 Fish Oil Stack | MuscleBlaze | `public/images/products/muscleblaze-super-gainer-xxl-omega-3-fish-oil-stack.webp` (temp: `muscleblaze-super-gainer-xxl-omega-3-fish-oil-stack.svg`) |
-| `on-1` | Gold Standard 100% Whey | Optimum Nutrition | `public/images/products/optimum-nutrition-gold-standard-100-whey.webp` (temp: `optimum-nutrition-gold-standard-100-whey.svg`) |
-| `on-2` | Serious Mass High-Calorie Gainer | Optimum Nutrition | `public/images/products/optimum-nutrition-serious-mass-high-calorie-gainer.webp` (temp: `optimum-nutrition-serious-mass-high-calorie-gainer.svg`) |
-| `on-3` | Micronized Creatine Powder 250g | Optimum Nutrition | `public/images/products/optimum-nutrition-micronized-creatine-powder-250g.webp` (temp: `optimum-nutrition-micronized-creatine-powder-250g.svg`) |
-| `on-4` | Essential Amino Energy + Electrolytes | Optimum Nutrition | `public/images/products/optimum-nutrition-essential-amino-energy-electrolytes.webp` (temp: `optimum-nutrition-essential-amino-energy-electrolytes.svg`) |
-| `on-5` | Gold Standard 100% Casein | Optimum Nutrition | `public/images/products/optimum-nutrition-gold-standard-100-casein.webp` (temp: `optimum-nutrition-gold-standard-100-casein.svg`) |
-| `myp-1` | Impact Whey Protein 1kg | MyProtein | `public/images/products/myprotein-impact-whey-protein-1kg.webp` (temp: `myprotein-impact-whey-protein-1kg.svg`) |
-| `myp-2` | Impact Whey Isolate 1kg | MyProtein | `public/images/products/myprotein-impact-whey-isolate-1kg.webp` (temp: `myprotein-impact-whey-isolate-1kg.svg`) |
-| `myp-3` | Clear Whey Isolate Juicy Protein | MyProtein | `public/images/products/myprotein-clear-whey-isolate-juicy-protein.webp` (temp: `myprotein-clear-whey-isolate-juicy-protein.svg`) |
-| `myp-4` | Creatine Monohydrate Powder 250g | MyProtein | `public/images/products/myprotein-creatine-monohydrate-powder-250g.webp` (temp: `myprotein-creatine-monohydrate-powder-250g.svg`) |
-| `myp-5` | THE Pre-Workout Extreme | MyProtein | `public/images/products/myprotein-the-pre-workout-extreme.webp` (temp: `myprotein-the-pre-workout-extreme.svg`) |
-| `gnc-1` | Pro Performance 100% Whey | GNC | `public/images/products/gnc-pro-performance-100-whey.webp` (temp: `gnc-pro-performance-100-whey.svg`) |
-| `gnc-2` | Amplified Wheybolic Extreme | GNC | `public/images/products/gnc-amplified-wheybolic-extreme.webp` (temp: `gnc-amplified-wheybolic-extreme.svg`) |
-| `gnc-3` | Triple Strength Fish Oil 1500mg | GNC | `public/images/products/gnc-triple-strength-fish-oil-1500mg.webp` (temp: `gnc-triple-strength-fish-oil-1500mg.svg`) |
-| `gnc-4` | Mega Men Sport Multivitamin | GNC | `public/images/products/gnc-mega-men-sport-multivitamin.webp` (temp: `gnc-mega-men-sport-multivitamin.svg`) |
-| `asitis-1` | ATOM Whey Protein Concentrate | AS-IT-IS Nutrition | `public/images/products/as-it-is-nutrition-atom-whey-protein-concentrate.webp` (temp: `as-it-is-nutrition-atom-whey-protein-concentrate.svg`) |
-| `asitis-2` | Pure Micronized Creatine Monohydrate | AS-IT-IS Nutrition | `public/images/products/as-it-is-nutrition-pure-micronized-creatine-monohydrate.webp` (temp: `as-it-is-nutrition-pure-micronized-creatine-monohydrate.svg`) |
-| `asitis-3` | ATOM Fury Pre-Workout | AS-IT-IS Nutrition | `public/images/products/as-it-is-nutrition-atom-fury-pre-workout.webp` (temp: `as-it-is-nutrition-atom-fury-pre-workout.svg`) |
-| `asitis-4` | Pea & Brown Rice Plant Protein | AS-IT-IS Nutrition | `public/images/products/as-it-is-nutrition-pea-brown-rice-plant-protein.webp` (temp: `as-it-is-nutrition-pea-brown-rice-plant-protein.svg`) |
-| `asitis-5` | Pure L-Glutamine Recovery Powder 250g | AS-IT-IS Nutrition | `public/images/products/as-it-is-nutrition-pure-l-glutamine-recovery-powder-250g.webp` (temp: `as-it-is-nutrition-pure-l-glutamine-recovery-powder-250g.svg`) |
-| `dym-1` | ISO100 Hydrolyzed Whey Isolate | Dymatize | `public/images/products/dymatize-iso100-hydrolyzed-whey-isolate.webp` (temp: `dymatize-iso100-hydrolyzed-whey-isolate.svg`) |
-| `dym-2` | Elite Casein Night Protein | Dymatize | `public/images/products/dymatize-elite-casein-night-protein.webp` (temp: `dymatize-elite-casein-night-protein.svg`) |
-| `dym-3` | Super Mass Gainer 2.7kg | Dymatize | `public/images/products/dymatize-super-mass-gainer-2-7kg.webp` (temp: `dymatize-super-mass-gainer-2-7kg.svg`) |
-| `un-1` | Prostar 100% Whey Protein 2.39kg | Ultimate Nutrition | `public/images/products/ultimate-nutrition-prostar-100-whey-protein-2-39kg.webp` (temp: `ultimate-nutrition-prostar-100-whey-protein-2-39kg.svg`) |
-| `un-2` | Iso Sensation 93 Whey Isolate | Ultimate Nutrition | `public/images/products/ultimate-nutrition-iso-sensation-93-whey-isolate.webp` (temp: `ultimate-nutrition-iso-sensation-93-whey-isolate.svg`) |
-| `un-3` | Muscle Juice Revolution 2600 | Ultimate Nutrition | `public/images/products/ultimate-nutrition-muscle-juice-revolution-2600.webp` (temp: `ultimate-nutrition-muscle-juice-revolution-2600.svg`) |
-| `avv-1` | Whey Protein Fresh Milk 2kg | Avvatar | `public/images/products/avvatar-whey-protein-fresh-milk-2kg.webp` (temp: `avvatar-whey-protein-fresh-milk-2kg.svg`) |
-| `avv-2` | Isorich 100% Whey Isolate 1kg | Avvatar | `public/images/products/avvatar-isorich-100-whey-isolate-1kg.webp` (temp: `avvatar-isorich-100-whey-isolate-1kg.svg`) |
-| `avv-3` | Micronized Creatine Monohydrate | Avvatar | `public/images/products/avvatar-micronized-creatine-monohydrate.webp` (temp: `avvatar-micronized-creatine-monohydrate.svg`) |
-| `avv-4` | Nitro Energy Pre-Workout | Avvatar | `public/images/products/avvatar-nitro-energy-pre-workout.webp` (temp: `avvatar-nitro-energy-pre-workout.svg`) |
-| `bm-1` | Premium Gold Whey 1kg | BigMuscles Nutrition | `public/images/products/bigmuscles-nutrition-premium-gold-whey-1kg.webp` (temp: `bigmuscles-nutrition-premium-gold-whey-1kg.svg`) |
-| `bm-2` | Real Mass Gainer 3kg | BigMuscles Nutrition | `public/images/products/bigmuscles-nutrition-real-mass-gainer-3kg.webp` (temp: `bigmuscles-nutrition-real-mass-gainer-3kg.svg`) |
-| `bm-3` | Micronized Creatine 250g | BigMuscles Nutrition | `public/images/products/bigmuscles-nutrition-micronized-creatine-250g.webp` (temp: `bigmuscles-nutrition-micronized-creatine-250g.svg`) |
-| `bm-4` | Karnage Extreme Pre-Workout | BigMuscles Nutrition | `public/images/products/bigmuscles-nutrition-karnage-extreme-pre-workout.webp` (temp: `bigmuscles-nutrition-karnage-extreme-pre-workout.svg`) |
-| `fu-1` | Reload Effervescent Electrolytes (20 Tabs) | Fast&Up | `public/images/products/fast-up-reload-effervescent-electrolytes-20-tabs.webp` (temp: `fast-up-reload-effervescent-electrolytes-20-tabs.svg`) |
-| `fu-2` | Charge Natural Vitamin C + Zinc | Fast&Up | `public/images/products/fast-up-charge-natural-vitamin-c-zinc.webp` (temp: `fast-up-charge-natural-vitamin-c-zinc.svg`) |
-| `fu-3` | 100% Whey Isolate Grass-Fed 1kg | Fast&Up | `public/images/products/fast-up-100-whey-isolate-grass-fed-1kg.webp` (temp: `fast-up-100-whey-isolate-grass-fed-1kg.svg`) |
-| `fu-4` | BCAA Intra-Workout Recovery | Fast&Up | `public/images/products/fast-up-bcaa-intra-workout-recovery.webp` (temp: `fast-up-bcaa-intra-workout-recovery.svg`) |
-| `hk-1` | Multivitamin with Probiotics & Ginseng | HK Vitals | `public/images/products/hk-vitals-multivitamin-with-probiotics-ginseng.webp` (temp: `hk-vitals-multivitamin-with-probiotics-ginseng.svg`) |
-| `hk-2` | Omega-3 Fish Oil 1000mg | HK Vitals | `public/images/products/hk-vitals-omega-3-fish-oil-1000mg.webp` (temp: `hk-vitals-omega-3-fish-oil-1000mg.svg`) |
-| `hk-3` | Vitamin D3 2000 IU Softgels | HK Vitals | `public/images/products/hk-vitals-vitamin-d3-2000-iu-softgels.webp` (temp: `hk-vitals-vitamin-d3-2000-iu-softgels.svg`) |
-| `hk-4` | Magnesium Glycinate 550mg | HK Vitals | `public/images/products/hk-vitals-magnesium-glycinate-550mg.webp` (temp: `hk-vitals-magnesium-glycinate-550mg.svg`) |
-| `hk-5` | Calcium + Zinc + Vitamin D3 Complex | HK Vitals | `public/images/products/hk-vitals-calcium-zinc-vitamin-d3-complex.webp` (temp: `hk-vitals-calcium-zinc-vitamin-d3-complex.svg`) |
-| `mt-1` | Nitro-Tech 100% Whey Gold / Ripped 1.8kg | MuscleTech | `public/images/products/muscletech-nitro-tech-100-whey-gold-ripped-1-8kg.webp` (temp: `muscletech-nitro-tech-100-whey-gold-ripped-1-8kg.svg`) |
-| `mt-2` | Platinum 100% Creatine | MuscleTech | `public/images/products/muscletech-platinum-100-creatine.webp` (temp: `muscletech-platinum-100-creatine.svg`) |
-| `mt-3` | Cell-Tech Creactor Creatine HCL | MuscleTech | `public/images/products/muscletech-cell-tech-creactor-creatine-hcl.webp` (temp: `muscletech-cell-tech-creactor-creatine-hcl.svg`) |
-| `nak-1` | Perform Whey Protein Concentrate 1kg | Nakpro | `public/images/products/nakpro-perform-whey-protein-concentrate-1kg.webp` (temp: `nakpro-perform-whey-protein-concentrate-1kg.svg`) |
-| `nak-2` | Vegan Pea + Brown Rice Plant Protein 1kg | Nakpro | `public/images/products/nakpro-vegan-pea-brown-rice-plant-protein-1kg.webp` (temp: `nakpro-vegan-pea-brown-rice-plant-protein-1kg.svg`) |
-| `nak-3` | Impact Mass Gainer 3kg | Nakpro | `public/images/products/nakpro-impact-mass-gainer-3kg.webp` (temp: `nakpro-impact-mass-gainer-3kg.svg`) |
-| `nike-1` | Dri-FIT Legend Men’s Gym T-Shirt | Nike | `public/images/products/nike-dri-fit-legend-men-s-gym-t-shirt.webp` (temp: `nike-dri-fit-legend-men-s-gym-t-shirt.svg`) |
-| `nike-2` | Pro Tight Fit Compression T-Shirt | Nike | `public/images/products/nike-pro-tight-fit-compression-t-shirt.webp` (temp: `nike-pro-tight-fit-compression-t-shirt.svg`) |
-| `nike-3` | Sportswear Tech Tapered Joggers | Nike | `public/images/products/nike-sportswear-tech-tapered-joggers.webp` (temp: `nike-sportswear-tech-tapered-joggers.svg`) |
-| `nike-4` | Therma-FIT Pullover Gym Hoodie | Nike | `public/images/products/nike-therma-fit-pullover-gym-hoodie.webp` (temp: `nike-therma-fit-pullover-gym-hoodie.svg`) |
-| `nike-5` | Metcon 9 Cross-Training Shoes | Nike | `public/images/products/nike-metcon-9-cross-training-shoes.webp` (temp: `nike-metcon-9-cross-training-shoes.svg`) |
-| `nike-6` | Revolution 7 Running Shoes | Nike | `public/images/products/nike-revolution-7-running-shoes.webp` (temp: `nike-revolution-7-running-shoes.svg`) |
-| `adi-1` | Techfit Compression Gym T-Shirt | Adidas | `public/images/products/adidas-techfit-compression-gym-t-shirt.webp` (temp: `adidas-techfit-compression-gym-t-shirt.svg`) |
-| `adi-2` | Essentials Tapered Track Pants | Adidas | `public/images/products/adidas-essentials-tapered-track-pants.webp` (temp: `adidas-essentials-tapered-track-pants.svg`) |
-| `adi-3` | Duramo SL Running Shoes | Adidas | `public/images/products/adidas-duramo-sl-running-shoes.webp` (temp: `adidas-duramo-sl-running-shoes.svg`) |
-| `adi-4` | Powerlift 5 Weightlifting Shoes | Adidas | `public/images/products/adidas-powerlift-5-weightlifting-shoes.webp` (temp: `adidas-powerlift-5-weightlifting-shoes.svg`) |
-| `puma-1` | dryCELL Performance Training T-Shirt | Puma | `public/images/products/puma-drycell-performance-training-t-shirt.webp` (temp: `puma-drycell-performance-training-t-shirt.svg`) |
-| `puma-2` | Velocity 7" Woven Gym Shorts | Puma | `public/images/products/puma-velocity-7-woven-gym-shorts.webp` (temp: `puma-velocity-7-woven-gym-shorts.svg`) |
-| `puma-3` | Train PWR Track Pants | Puma | `public/images/products/puma-train-pwr-track-pants.webp` (temp: `puma-train-pwr-track-pants.svg`) |
-| `puma-4` | Softride Enzo Evo Running Shoes | Puma | `public/images/products/puma-softride-enzo-evo-running-shoes.webp` (temp: `puma-softride-enzo-evo-running-shoes.svg`) |
-| `hrx-1` | Seamless Rapid-Dry Gym Vest | HRX | `public/images/products/hrx-seamless-rapid-dry-gym-vest.webp` (temp: `hrx-seamless-rapid-dry-gym-vest.svg`) |
-| `hrx-2` | Heavyweight Oversized Pump T-Shirt | HRX | `public/images/products/hrx-heavyweight-oversized-pump-t-shirt.webp` (temp: `hrx-heavyweight-oversized-pump-t-shirt.svg`) |
-| `hrx-3` | Active Rapid-Dry Joggers | HRX | `public/images/products/hrx-active-rapid-dry-joggers.webp` (temp: `hrx-active-rapid-dry-joggers.svg`) |
-| `hrx-4` | Windcheater Training Gym Jacket | HRX | `public/images/products/hrx-windcheater-training-gym-jacket.webp` (temp: `hrx-windcheater-training-gym-jacket.svg`) |
-| `hrx-5` | Alpha Cross-Training Gym Shoes | HRX | `public/images/products/hrx-alpha-cross-training-gym-shoes.webp` (temp: `hrx-alpha-cross-training-gym-shoes.svg`) |
-| `ua-1` | UA Tech 2.0 Training T-Shirt | Under Armour | `public/images/products/under-armour-ua-tech-2-0-training-t-shirt.webp` (temp: `under-armour-ua-tech-2-0-training-t-shirt.svg`) |
-| `ua-2` | HeatGear Armour Compression Tee | Under Armour | `public/images/products/under-armour-heatgear-armour-compression-tee.webp` (temp: `under-armour-heatgear-armour-compression-tee.svg`) |
-| `ua-3` | Rival Fleece Heavyweight Hoodie | Under Armour | `public/images/products/under-armour-rival-fleece-heavyweight-hoodie.webp` (temp: `under-armour-rival-fleece-heavyweight-hoodie.svg`) |
-| `ua-4` | Charged Assert 10 Running Shoes | Under Armour | `public/images/products/under-armour-charged-assert-10-running-shoes.webp` (temp: `under-armour-charged-assert-10-running-shoes.svg`) |
-| `rbk-1` | Nano X4 Cross-Training Shoes | Reebok | `public/images/products/reebok-nano-x4-cross-training-shoes.webp` (temp: `reebok-nano-x4-cross-training-shoes.svg`) |
-| `rbk-2` | Legacy Lifter III Squat Shoes | Reebok | `public/images/products/reebok-legacy-lifter-iii-squat-shoes.webp` (temp: `reebok-legacy-lifter-iii-squat-shoes.svg`) |
-| `rbk-3` | Speedwick Graphic Gym T-Shirt | Reebok | `public/images/products/reebok-speedwick-graphic-gym-t-shirt.webp` (temp: `reebok-speedwick-graphic-gym-t-shirt.svg`) |
-| `rbk-4` | Identity Fleece Gym Joggers | Reebok | `public/images/products/reebok-identity-fleece-gym-joggers.webp` (temp: `reebok-identity-fleece-gym-joggers.svg`) |
-| `dec-1` | Domyos 500 Breathable Gym T-Shirt | Decathlon | `public/images/products/decathlon-domyos-500-breathable-gym-t-shirt.webp` (temp: `decathlon-domyos-500-breathable-gym-t-shirt.svg`) |
-| `dec-2` | Domyos FST 500 Gym Shorts | Decathlon | `public/images/products/decathlon-domyos-fst-500-gym-shorts.webp` (temp: `decathlon-domyos-fst-500-gym-shorts.svg`) |
-| `dec-3` | Domyos 520 Cross-Training Shoes | Decathlon | `public/images/products/decathlon-domyos-520-cross-training-shoes.webp` (temp: `decathlon-domyos-520-cross-training-shoes.svg`) |
-| `dec-4` | Corength Hex Dumbbell Pair 10kg x 2 | Decathlon | `public/images/products/decathlon-corength-hex-dumbbell-pair-10kg-x-2.webp` (temp: `decathlon-corength-hex-dumbbell-pair-10kg-x-2.svg`) |
-| `dec-5` | Corength Cast Iron Kettlebell 16kg | Decathlon | `public/images/products/decathlon-corength-cast-iron-kettlebell-16kg.webp` (temp: `decathlon-corength-cast-iron-kettlebell-16kg.svg`) |
-| `dec-6` | Corength 20kg Rubber Bumper Weight Plates | Decathlon | `public/images/products/decathlon-corength-20kg-rubber-bumper-weight-plates.webp` (temp: `decathlon-corength-20kg-rubber-bumper-weight-plates.svg`) |
-| `asi-1` | GEL-Kayano 30 Stability Running Shoes | Asics | `public/images/products/asics-gel-kayano-30-stability-running-shoes.webp` (temp: `asics-gel-kayano-30-stability-running-shoes.svg`) |
-| `asi-2` | GEL-Contend 8 Sports Shoes | Asics | `public/images/products/asics-gel-contend-8-sports-shoes.webp` (temp: `asics-gel-contend-8-sports-shoes.svg`) |
-| `sk-1` | GO RUN Elevate Running Shoes | Skechers | `public/images/products/skechers-go-run-elevate-running-shoes.webp` (temp: `skechers-go-run-elevate-running-shoes.svg`) |
-| `sk-2` | Max Cushioning Elite Sports Shoes | Skechers | `public/images/products/skechers-max-cushioning-elite-sports-shoes.webp` (temp: `skechers-max-cushioning-elite-sports-shoes.svg`) |
-| `alc-1` | Dry-Tech Men’s Gym T-Shirt | Alcis | `public/images/products/alcis-dry-tech-men-s-gym-t-shirt.webp` (temp: `alcis-dry-tech-men-s-gym-t-shirt.svg`) |
-| `alc-2` | Flex Stretch Gym Track Pants | Alcis | `public/images/products/alcis-flex-stretch-gym-track-pants.webp` (temp: `alcis-flex-stretch-gym-track-pants.svg`) |
-| `alc-3` | Featherlight Zip Gym Jacket | Alcis | `public/images/products/alcis-featherlight-zip-gym-jacket.webp` (temp: `alcis-featherlight-zip-gym-jacket.svg`) |
-| `ts-1` | Techno-Cool Stretch Gym T-Shirt | Technosport | `public/images/products/technosport-techno-cool-stretch-gym-t-shirt.webp` (temp: `technosport-techno-cool-stretch-gym-t-shirt.svg`) |
-| `ts-2` | 2-Way Stretch Track Pants | Technosport | `public/images/products/technosport-2-way-stretch-track-pants.webp` (temp: `technosport-2-way-stretch-track-pants.svg`) |
-| `ts-3` | All-Weather Training Gym Jacket | Technosport | `public/images/products/technosport-all-weather-training-gym-jacket.webp` (temp: `technosport-all-weather-training-gym-jacket.svg`) |
-| `bf-1` | Tactical Leather Gym Gloves | Boldfit | `public/images/products/boldfit-tactical-leather-gym-gloves.webp` (temp: `boldfit-tactical-leather-gym-gloves.svg`) |
-| `bf-2` | Heavy Duty 18" Wrist Wraps (Pair) | Boldfit | `public/images/products/boldfit-heavy-duty-18-wrist-wraps-pair.webp` (temp: `boldfit-heavy-duty-18-wrist-wraps-pair.svg`) |
-| `bf-3` | Cotton Padded Lifting Straps (Pair) | Boldfit | `public/images/products/boldfit-cotton-padded-lifting-straps-pair.webp` (temp: `boldfit-cotton-padded-lifting-straps-pair.svg`) |
-| `bf-4` | Heavy Resistance Bands Set (5 Levels) | Boldfit | `public/images/products/boldfit-heavy-resistance-bands-set-5-levels.webp` (temp: `boldfit-heavy-resistance-bands-set-5-levels.svg`) |
-| `bf-5` | Aluminum Ball-Bearing Skipping Rope | Boldfit | `public/images/products/boldfit-aluminum-ball-bearing-skipping-rope.webp` (temp: `boldfit-aluminum-ball-bearing-skipping-rope.svg`) |
-| `bf-6` | Typhoon Stainless Steel Shaker 750ml | Boldfit | `public/images/products/boldfit-typhoon-stainless-steel-shaker-750ml.webp` (temp: `boldfit-typhoon-stainless-steel-shaker-750ml.svg`) |
-| `bf-7` | Apex 45L Gym Duffel Bag + Foam Roller | Boldfit | `public/images/products/boldfit-apex-45l-gym-duffel-bag-foam-roller.webp` (temp: `boldfit-apex-45l-gym-duffel-bag-foam-roller.svg`) |
-| `str-1` | Rubber Hex Dumbbell Pair (15kg x 2) | Strauss | `public/images/products/strauss-rubber-hex-dumbbell-pair-15kg-x-2.webp` (temp: `strauss-rubber-hex-dumbbell-pair-15kg-x-2.svg`) |
-| `str-2` | Competition Cast Iron Kettlebell 12kg | Strauss | `public/images/products/strauss-competition-cast-iron-kettlebell-12kg.webp` (temp: `strauss-competition-cast-iron-kettlebell-12kg.svg`) |
-| `str-3` | 5ft Chrome Barbell Rod + 20kg Plates | Strauss | `public/images/products/strauss-5ft-chrome-barbell-rod-20kg-plates.webp` (temp: `strauss-5ft-chrome-barbell-rod-20kg-plates.svg`) |
-| `str-4` | Cast Iron Weight Plates Set (10kg x 2) | Strauss | `public/images/products/strauss-cast-iron-weight-plates-set-10kg-x-2.webp` (temp: `strauss-cast-iron-weight-plates-set-10kg-x-2.svg`) |
-| `str-5` | 8-Position FID Adjustable Weight Bench | Strauss | `public/images/products/strauss-8-position-fid-adjustable-weight-bench.webp` (temp: `strauss-8-position-fid-adjustable-weight-bench.svg`) |
-| `str-6` | Anti-Slip 6mm TPE Yoga & Core Mat | Strauss | `public/images/products/strauss-anti-slip-6mm-tpe-yoga-core-mat.webp` (temp: `strauss-anti-slip-6mm-tpe-yoga-core-mat.svg`) |
-| `kore-1` | 20kg PVC Dumbbell + Curl Bar Home Kit | Kore | `public/images/products/kore-20kg-pvc-dumbbell-curl-bar-home-kit.webp` (temp: `kore-20kg-pvc-dumbbell-curl-bar-home-kit.svg`) |
-| `kore-2` | Multi-Position Folding Gym Bench | Kore | `public/images/products/kore-multi-position-folding-gym-bench.webp` (temp: `kore-multi-position-folding-gym-bench.svg`) |
-| `kore-3` | 10kg PVC Weight Plates Pair (5kg x 2) | Kore | `public/images/products/kore-10kg-pvc-weight-plates-pair-5kg-x-2.webp` (temp: `kore-10kg-pvc-weight-plates-pair-5kg-x-2.svg`) |
-| `kore-4` | 5ft Straight Chrome Barbell Rod | Kore | `public/images/products/kore-5ft-straight-chrome-barbell-rod.webp` (temp: `kore-5ft-straight-chrome-barbell-rod.svg`) |
-| `cos-1` | Rubber Encased Hex Dumbbell Set (7.5kg x 2) | Cosco | `public/images/products/cosco-rubber-encased-hex-dumbbell-set-7-5kg-x-2.webp` (temp: `cosco-rubber-encased-hex-dumbbell-set-7-5kg-x-2.svg`) |
-| `cos-2` | Rubberized Olympic Weight Plates (10kg x 2) | Cosco | `public/images/products/cosco-rubberized-olympic-weight-plates-10kg-x-2.webp` (temp: `cosco-rubberized-olympic-weight-plates-10kg-x-2.svg`) |
-| `cos-3` | Pro Foam-Grip Skipping Rope | Cosco | `public/images/products/cosco-pro-foam-grip-skipping-rope.webp` (temp: `cosco-pro-foam-grip-skipping-rope.svg`) |
-| `cos-4` | Power-Grip Padded Gym Gloves | Cosco | `public/images/products/cosco-power-grip-padded-gym-gloves.webp` (temp: `cosco-power-grip-padded-gym-gloves.svg`) |
-| `pm-1` | TDA-230 4HP Peak Motorized Treadmill | PowerMax Fitness | `public/images/products/powermax-fitness-tda-230-4hp-peak-motorized-treadmill.webp` (temp: `powermax-fitness-tda-230-4hp-peak-motorized-treadmill.svg`) |
-| `pm-2` | UrbanTrek TD-M1 Flat Folding Treadmill | PowerMax Fitness | `public/images/products/powermax-fitness-urbantrek-td-m1-flat-folding-treadmill.webp` (temp: `powermax-fitness-urbantrek-td-m1-flat-folding-treadmill.svg`) |
-| `fk-1` | Smart Dial Adjustable Dumbbell (24kg) | Fitkit | `public/images/products/fitkit-smart-dial-adjustable-dumbbell-24kg.webp` (temp: `fitkit-smart-dial-adjustable-dumbbell-24kg.svg`) |
-| `fk-2` | Cast Iron Kettlebell 12kg | Fitkit | `public/images/products/fitkit-cast-iron-kettlebell-12kg.webp` (temp: `fitkit-cast-iron-kettlebell-12kg.svg`) |
-| `fk-3` | Folding Utility Weight Bench | Fitkit | `public/images/products/fitkit-folding-utility-weight-bench.webp` (temp: `fitkit-folding-utility-weight-bench.svg`) |
-| `ll-1` | FitPro 2.5HP Motorized Treadmill | Lifelong | `public/images/products/lifelong-fitpro-2-5hp-motorized-treadmill.webp` (temp: `lifelong-fitpro-2-5hp-motorized-treadmill.svg`) |
-| `ll-2` | Anti-Skid EVA 6mm Yoga Mat | Lifelong | `public/images/products/lifelong-anti-skid-eva-6mm-yoga-mat.webp` (temp: `lifelong-anti-skid-eva-6mm-yoga-mat.svg`) |
-| `ll-3` | Fabric Glute & Leg Resistance Bands (3 Pack) | Lifelong | `public/images/products/lifelong-fabric-glute-leg-resistance-bands-3-pack.webp` (temp: `lifelong-fabric-glute-leg-resistance-bands-3-pack.svg`) |
-| `niv-1` | Grip Pro Leather Gym Gloves | Nivia | `public/images/products/nivia-grip-pro-leather-gym-gloves.webp` (temp: `nivia-grip-pro-leather-gym-gloves.svg`) |
-| `niv-2` | 4-Inch Padded Leather Gym Belt | Nivia | `public/images/products/nivia-4-inch-padded-leather-gym-belt.webp` (temp: `nivia-4-inch-padded-leather-gym-belt.svg`) |
-| `niv-3` | 7mm Neoprene Compression Knee Sleeves (Pair) | Nivia | `public/images/products/nivia-7mm-neoprene-compression-knee-sleeves-pair.webp` (temp: `nivia-7mm-neoprene-compression-knee-sleeves-pair.svg`) |
-| `pro-1` | 10mm Steel Lever Powerlifting Belt | Protoner | `public/images/products/protoner-10mm-steel-lever-powerlifting-belt.webp` (temp: `protoner-10mm-steel-lever-powerlifting-belt.svg`) |
-| `pro-2` | Heavy-Duty Knee Sleeves + Lifting Straps Kit | Protoner | `public/images/products/protoner-heavy-duty-knee-sleeves-lifting-straps-kit.webp` (temp: `protoner-heavy-duty-knee-sleeves-lifting-straps-kit.svg`) |
-| `pro-3` | 1 Litre Insulated Gym Water Bottle | Protoner | `public/images/products/protoner-1-litre-insulated-gym-water-bottle.webp` (temp: `protoner-1-litre-insulated-gym-water-bottle.svg`) |
+Create a `.env` file in the project root:
+
+```env
+# Optional: serverless proxy for the product-scoped AI (/product/:id)
+VITE_AI_ENDPOINT=https://your-proxy.example.com/api/product-ai
+
+# Optional: serverless proxy for the site-wide shopping AI (/ and /shop)
+VITE_SITE_AI_ENDPOINT=https://your-proxy.example.com/api/site-ai
+```
+
+| Variable | Used By | Default Behavior When Unset |
+|---|---|---|
+| `VITE_AI_ENDPOINT` | `src/ai/aiProvider.js` | Falls back to `LocalProvider` (offline, product-JSON only) |
+| `VITE_SITE_AI_ENDPOINT` | `src/ai/siteAiProvider.js` | Falls back to the offline local site assistant |
+
+> ⚠️ **Never put secret API keys in `VITE_*` variables.** Vite embeds them in the client bundle. Keep provider keys inside your serverless proxy.
+
+---
+
+## 🗂️ Project Structure
+
+> Representative layout based on the files referenced in this project.
+
+```text
+PRO-FIT-HUB/
+├── incoming-images/              # Drop raw product photos here (done/ holds processed originals)
+├── public/
+│   ├── _redirects                # SPA rewrite (Netlify-style hosts)
+│   ├── images/
+│   │   ├── products/             # 131 square 800x800 WebP photos (+ CREDITS.md, IMAGE_CHECKLIST.md)
+│   │   └── hero-cutouts/         # 112 transparent hero cutouts (+ manifest.json)
+│   └── models/                   # Optional <slug>.glb 3D product models
+├── scripts/
+│   ├── check-images.js           # Audit missing photos, regenerate checklist
+│   ├── import-images.js          # Fuzzy-match + convert to 800x800 WebP
+│   └── make-cutouts.js           # Background removal → transparent WebP
+├── src/
+│   ├── ai/
+│   │   ├── productAssistant.js   # Product-scoped assistant logic
+│   │   ├── aiProvider.js         # LocalProvider / proxy provider (VITE_AI_ENDPOINT)
+│   │   ├── siteAssistant.js      # Site-wide shopping assistant logic
+│   │   └── siteAiProvider.js     # Local / proxy provider (VITE_SITE_AI_ENDPOINT)
+│   ├── components/
+│   │   ├── Icon.jsx              # lucide-react wrapper
+│   │   ├── Hero.jsx
+│   │   ├── ArenaBackground.jsx
+│   │   ├── FeaturedSpotlight.jsx
+│   │   ├── PowerRoll.jsx
+│   │   ├── CategoryCard.jsx
+│   │   ├── BrandShowcase.jsx
+│   │   ├── Product3DViewer.jsx
+│   │   ├── ProductGLBCanvas.jsx  # Lazy-loaded Three.js canvas
+│   │   ├── ProductImage.jsx      # Image with gradient fallback
+│   │   ├── PowerCursor.jsx
+│   │   ├── SiteChatWidget.jsx
+│   │   ├── TopBar.jsx
+│   │   ├── AdminProductEditModal.jsx
+│   │   ├── AdminViewOrderModal.jsx
+│   │   └── AdminUserDrawer.jsx
+│   ├── context/
+│   │   ├── AuthContext.jsx       # Users + session + role guards
+│   │   └── StoreContext.jsx      # Products, cart, wishlist, orders, coupons
+│   ├── data/
+│   │   ├── products.js           # 132-product catalog
+│   │   └── coupons.js            # Promo codes
+│   ├── pages/
+│   │   ├── Home.jsx
+│   │   ├── Shop.jsx
+│   │   ├── ProductDetails.jsx
+│   │   ├── AdminDashboard.jsx
+│   │   └── ...                   # Cart, Checkout, OrderSuccess, Invoice, Login, Register, Profile
+│   ├── styles/
+│   │   ├── tokens.css            # Design tokens
+│   │   └── responsive.css        # Mobile-first 320px → 4K
+│   ├── App.jsx                   # Route table
+│   └── main.jsx
+├── index.html
+├── package.json
+├── vercel.json                   # SPA rewrite (Vercel)
+└── vite.config.js
+```
+
+---
+
+## 🧭 Routes
+
+Defined in `src/App.jsx`:
+
+| Route | Page | Access |
+|---|---|---|
+| `/` | Home (hero, categories, brands, site AI widget) | Public |
+| `/shop` | Shop catalog with search, filters, sort, quick view | Public |
+| `/product/:id` | Product details, 3D viewer, product-scoped AI | Public |
+| `/cart` | Cart and promo coupons | Public |
+| `/checkout` | Simulated checkout (UPI / Card / Net Banking / COD) | Public |
+| `/order-success/:orderId` | Thank-you page and delivery timeline | Public |
+| `/invoice/:orderId` | Printable invoice | Public |
+| `/login` | Sign in | Public |
+| `/register` | Create account | Public |
+| `/profile` | Order history, timeline and cancellation | 🔒 Protected (signed-in) |
+| `/admin` | Admin Dashboard | 🛡️ Admin Protected |
+| `*` | Fallback (not found) | Public |
+
+---
+
+## 🔑 Demo Accounts & Coupons
+
+### Demo Accounts
+
+| Role | Email | Password | Redirects To |
+|---|---|---|---|
+| **Admin** | `Mani@admin.com` | `admin123` | `/admin` |
+| **User** | `Mani@user.com` | `user123` | `/` |
+
+> These credentials are published here for demo purposes only. They are not hard-wired into any UI.
+
+### Promo Coupons
+
+| Code | Defined In |
+|---|---|
+| `FIT500` | `src/data/coupons.js` |
+| `WELCOME10` | `src/data/coupons.js` |
+| `BEAST15` | `src/data/coupons.js` |
+| `GEAR200` | `src/data/coupons.js` |
+
+---
+
+## 💾 Client-Side Data (`localStorage`)
+
+All persistence is browser-local. Clearing site data resets the app to its seeded state.
+
+| Source | Keys |
+|---|---|
+| `AuthContext.jsx` | `pfh_v2_users`, `pfh_v2_current_user` |
+| `StoreContext.jsx` | `pfh_v2_products`, `pfh_v2_coupons`, `pfh_v2_cart`, `pfh_v2_wishlist`, `pfh_v2_orders`, `pfh_v2_orders_v3_migrated`, `pfh_v2_orders_v4_migrated`, `pfh_v2_applied_coupon`, `pfh_v2_dark_sections`, `pfh_v2_newsletter` |
+| `TopBar.jsx` | `pfh_v2_topbar_dismissed` |
+
+<details>
+<summary>Reset all app data</summary>
+
+<br>
+
+Run in the browser console:
+
+```js
+Object.keys(localStorage)
+  .filter((k) => k.startsWith('pfh_v2_'))
+  .forEach((k) => localStorage.removeItem(k));
+location.reload();
+```
+
+</details>
+
+---
+
+## 🖼️ Image & Asset Pipeline
+
+| Asset | Location | Current Count |
+|---|---|---|
+| Square `800x800` WebP product photos | `public/images/products/` (+ `CREDITS.md`, `IMAGE_CHECKLIST.md`) | **131** |
+| Transparent hero cutouts | `public/images/hero-cutouts/` (+ `manifest.json`) | **112** |
+| Optional 3D models | `public/models/<slug>.glb` | Optional |
+
+Products without a photo render a clean gradient fallback through `ProductImage.jsx`.
+
+**Typical workflow for adding product photos:**
+
+```bash
+# 1. Drop raw images into incoming-images/
+# 2. Convert and match them to products
+npm run import-images
+
+# 3. Generate transparent cutouts for the hero spotlight
+npm run make-cutouts
+
+# 4. See what's still missing
+npm run check-images
+```
+
+---
+
+## 🌐 Deployment
+
+PRO-FIT HUB is a static SPA and deploys to any static host.
+
+```bash
+npm run build     # outputs to dist/
+```
+
+- **Vercel:** `vercel.json` already contains the SPA rewrite
+- **Netlify / Cloudflare Pages:** `public/_redirects` handles client-side routing
+- If you use the optional AI proxies, deploy them separately and set `VITE_AI_ENDPOINT` / `VITE_SITE_AI_ENDPOINT` at build time
+
+---
+
+## ⚠️ Portfolio Disclaimer
+
+**PRO-FIT HUB is a portfolio / demonstration project and not a real store.**
+
+- All **brand names, product listings, prices, discounts and nutrition details** are simulated sample data
+- **Payments are simulated.** No real transactions are processed and no payment gateway is connected. Card numbers and CVVs are never persisted
+- **Orders, invoices, authentication and admin features** are frontend-only flows backed by browser `localStorage`. There is no server, database or real security. Do not enter real credentials or personal data
+- **Supplement information** is not medical advice. Consult a qualified professional before starting any supplement or training program
+- Brand names and trademarks belong to their respective owners and are used for demonstration only. See `public/images/products/CREDITS.md` for image credits
+
+---
+
+<div align="center">
+
+**PRO-FIT HUB: YOUR FITNESS. YOUR POWER. YOUR STORE.**
+
+</div>
