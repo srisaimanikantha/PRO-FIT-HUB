@@ -1,0 +1,781 @@
+/* =========================================================================
+   3D BENTO CATEGORY GRID & CARDS
+   Animates ONLY transform and opacity. Respects touch & reduced-motion.
+   ========================================================================= */
+
+.categories-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(226px, auto);
+  gap: 22px;
+  align-items: stretch;
+  perspective: 1400px;
+}
+
+/* Desktop explicit 4x4 bento map (0 empty cells) */
+.cat-area-protein {
+  grid-column: 1 / span 2;
+  grid-row: 1 / span 2;
+}
+
+.cat-area-performance {
+  grid-column: 3 / span 1;
+  grid-row: 1 / span 1;
+}
+
+.cat-area-health {
+  grid-column: 4 / span 1;
+  grid-row: 1 / span 1;
+}
+
+.cat-area-clothing {
+  grid-column: 3 / span 1;
+  grid-row: 2 / span 1;
+}
+
+.cat-area-shoes {
+  grid-column: 4 / span 1;
+  grid-row: 2 / span 1;
+}
+
+.cat-area-accessories {
+  grid-column: 1 / span 2;
+  grid-row: 3 / span 1;
+}
+
+.cat-area-shopall {
+  grid-column: 1 / span 2;
+  grid-row: 4 / span 1;
+}
+
+.cat-area-equipment {
+  grid-column: 3 / span 2;
+  grid-row: 3 / span 2;
+}
+
+/* ---------- Card Shell + 3D Perspective Tilt + Staggered Reveal ---------- */
+.cat-bento-card {
+  position: relative;
+  border-radius: 22px;
+  min-height: 226px;
+  color: #ffffff;
+  transform-style: preserve-3d;
+  transform: perspective(920px) translateY(24px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  opacity: 0;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s),
+    box-shadow 0.32s ease;
+  will-change: transform, opacity;
+}
+
+.cat-bento-card.is-revealed {
+  opacity: 1;
+  transform: perspective(920px) translateY(0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+
+.cat-bento-card.is-large {
+  min-height: 474px;
+}
+
+/* Hover shadows per theme */
+.cat-theme-protein:hover {
+  box-shadow: var(--cat-protein-glow);
+}
+.cat-theme-performance:hover {
+  box-shadow: var(--cat-performance-glow);
+}
+.cat-theme-health:hover {
+  box-shadow: var(--cat-health-glow);
+}
+.cat-theme-clothing:hover {
+  box-shadow: var(--cat-clothing-glow);
+}
+.cat-theme-shoes:hover {
+  box-shadow: var(--cat-shoes-glow);
+}
+.cat-theme-equipment:hover {
+  box-shadow: var(--cat-equipment-glow);
+}
+.cat-theme-accessories:hover {
+  box-shadow: var(--cat-accessories-glow);
+}
+.cat-theme-shopall:hover {
+  box-shadow: 0 24px 48px rgba(255, 138, 0, 0.42), 0 0 30px rgba(255, 213, 74, 0.48);
+}
+
+/* Focus-visible glow ring on keyboard tabbing */
+.cat-bento-card-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  outline: none;
+}
+
+.cat-bento-card:has(.cat-bento-card-link:focus-visible) {
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--color-cyan, #06e5ff), 0 22px 44px rgba(0, 0, 0, 0.36);
+}
+
+/* ---------- Background Gradient, Thin Gradient Border, Glass & Outline Word ---------- */
+.cat-bento-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  padding: 1.5px;
+  pointer-events: none;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+}
+
+.cat-theme-protein .cat-bento-bg {
+  background: var(--cat-protein-border);
+}
+.cat-theme-performance .cat-bento-bg {
+  background: var(--cat-performance-border);
+}
+.cat-theme-health .cat-bento-bg {
+  background: var(--cat-health-border);
+}
+.cat-theme-clothing .cat-bento-bg {
+  background: var(--cat-clothing-border);
+}
+.cat-theme-shoes .cat-bento-bg {
+  background: var(--cat-shoes-border);
+}
+.cat-theme-equipment .cat-bento-bg {
+  background: var(--cat-equipment-border);
+}
+.cat-theme-accessories .cat-bento-bg {
+  background: var(--cat-accessories-border);
+}
+.cat-theme-shopall .cat-bento-bg {
+  background: linear-gradient(135deg, #fff5c0, #ff7a1a);
+}
+
+.cat-bento-gradient {
+  position: absolute;
+  inset: 1.5px;
+  border-radius: calc(22px - 1.5px);
+}
+
+.cat-theme-protein .cat-bento-gradient {
+  background: var(--cat-protein-bg);
+}
+.cat-theme-performance .cat-bento-gradient {
+  background: var(--cat-performance-bg);
+}
+.cat-theme-health .cat-bento-gradient {
+  background: var(--cat-health-bg);
+}
+.cat-theme-clothing .cat-bento-gradient {
+  background: var(--cat-clothing-bg);
+}
+.cat-theme-shoes .cat-bento-gradient {
+  background: var(--cat-shoes-bg);
+}
+.cat-theme-equipment .cat-bento-gradient {
+  background: var(--cat-equipment-bg);
+}
+.cat-theme-accessories .cat-bento-gradient {
+  background: var(--cat-accessories-bg);
+}
+.cat-theme-shopall .cat-bento-gradient {
+  background: var(--cat-shopall-bg);
+}
+
+/* Soft glass + protective dark gradient overlay for strong white text contrast */
+.cat-bento-glass {
+  position: absolute;
+  inset: 1.5px;
+  border-radius: calc(22px - 1.5px);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(11, 14, 24, 0.24) 48%,
+    rgba(8, 10, 18, 0.56) 100%
+  );
+  backdrop-filter: blur(6px);
+}
+
+/* Large faint outlined category word behind product cutout */
+.cat-outline-bg {
+  position: absolute;
+  right: -8px;
+  bottom: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 5.8vw, 5.4rem);
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.2);
+  user-select: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.cat-bento-card.is-large .cat-outline-bg {
+  font-size: clamp(4.8rem, 7.6vw, 7.4rem);
+  bottom: 20px;
+}
+
+.cat-outline-dark {
+  -webkit-text-stroke: 1.5px rgba(11, 11, 15, 0.14);
+}
+
+/* Hover glare sweep (transform + opacity only) */
+.cat-bento-glare {
+  position: absolute;
+  top: -30%;
+  left: -80%;
+  width: 55%;
+  height: 170%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translate3d(0, 0, 0) rotate(24deg);
+  opacity: 0;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  z-index: 2;
+}
+
+.cat-bento-card:hover .cat-bento-glare {
+  transform: translate3d(380%, 0, 0) rotate(24deg);
+  opacity: 0.9;
+}
+
+/* ---------- Product Cutout Imagery (breaks out of card frame, staggered float, Z lift) ---------- */
+.cat-bento-media {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.cat-cutout-wrap {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 18px 34px rgba(5, 8, 18, 0.38);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Remove solid box if image fails & falls back to enlarged glowing icon */
+.cat-cutout-wrap:has(.prod-img-empty) {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.26) 0%, transparent 72%);
+  border: none;
+  box-shadow: none;
+}
+
+/* Standard card cutout breaks subtly past right edge, safely above bottom arrow */
+.cat-cutout-primary {
+  right: -10px;
+  bottom: 72px;
+  width: 94px;
+  height: 94px;
+  transform: translate3d(0, 0, 18px) rotate(-7deg);
+  animation: catIdleFloatA 4.6s ease-in-out var(--float-delay, 0s) infinite;
+}
+
+/* Large 2x2 cards have larger dual overlapping cutouts breaking past right edge */
+.cat-bento-card.is-large .cat-cutout-primary {
+  right: -14px;
+  bottom: 82px;
+  width: 176px;
+  height: 176px;
+  border-radius: 24px;
+  padding: 12px;
+}
+
+.cat-cutout-secondary {
+  right: 124px;
+  bottom: 114px;
+  width: 132px;
+  height: 132px;
+  border-radius: 20px;
+  transform: translate3d(0, 0, 10px) rotate(10deg);
+  animation: catIdleFloatB 5.2s ease-in-out var(--float-delay, 0.4s) infinite;
+}
+
+/* Wide 2x1 card cutout sits cleanly on the right edge above arrow */
+.cat-bento-card.is-wide .cat-cutout-primary {
+  right: -10px;
+  bottom: 74px;
+  width: 122px;
+  height: 122px;
+}
+
+.cat-bento-card:hover .cat-cutout-primary {
+  transform: translate3d(-4px, -10px, 44px) rotate(-3deg) scale(1.07);
+}
+
+.cat-bento-card:hover .cat-cutout-secondary {
+  transform: translate3d(-8px, -14px, 32px) rotate(6deg) scale(1.05);
+}
+
+.cat-cutout-img {
+  background: transparent !important;
+  border-radius: 14px;
+}
+
+.cat-cutout-img .prod-img-el {
+  filter: drop-shadow(0 6px 12px rgba(10, 12, 20, 0.22));
+}
+
+.cat-cutout-shadow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(4, 6, 14, 0.55) 0%, transparent 72%);
+  transform: translateZ(-8px);
+}
+
+/* Enlarged category icon fallback if image missing (no fake text) */
+.cat-icon-fallback {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.cat-icon-fallback-glow {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.36) 0%, transparent 70%);
+  filter: blur(8px);
+}
+
+/* ---------- Card Foreground Content ---------- */
+.cat-bento-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.cat-bento-card.is-large .cat-bento-content {
+  padding: 26px;
+}
+
+.cat-bento-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cat-bento-icon-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(8px);
+}
+
+.cat-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(11, 14, 24, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cat-pill-dark {
+  background: rgba(11, 11, 15, 0.14);
+  border-color: rgba(11, 11, 15, 0.25);
+  color: #0b0b0f;
+}
+
+.cat-bento-copy {
+  max-width: 72%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cat-bento-card.is-large .cat-bento-copy {
+  max-width: 62%;
+}
+
+.cat-bento-card.is-wide .cat-bento-copy {
+  max-width: 68%;
+}
+
+.cat-bento-copy h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+
+.cat-bento-card.is-large .cat-bento-copy h3 {
+  font-size: clamp(2rem, 3vw, 2.65rem);
+}
+
+.cat-bento-desc {
+  font-size: 0.84rem;
+  line-height: 1.38;
+  color: rgba(255, 255, 255, 0.92);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.32);
+}
+
+/* ---------- Bottom Row: Reveal-on-Hover Sub-Category Chips + Neon Arrow Button ---------- */
+.cat-bento-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.cat-subchips-row {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 54px);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cat-bento-card:hover .cat-subchips-row,
+.cat-bento-card:focus-within .cat-subchips-row {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Touch devices: show chips always in a compact row */
+.cat-bento-card.is-touch .cat-subchips-row {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .cat-subchips-row {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+.cat-sub-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 14, 24, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, opacity 0.18s ease, background-color 0.18s ease;
+}
+
+.cat-sub-chip:hover {
+  background: var(--color-neon-green, #22ff88);
+  color: #06180c;
+  border-color: transparent;
+  transform: translateY(-2px);
+}
+
+.cat-sub-chip:focus-visible {
+  outline: 2px solid #22ff88;
+  outline-offset: 2px;
+}
+
+/* Circular Arrow Button (fills with neon green via ::before scale + slides right on hover) */
+.cat-bento-arrow {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.48);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
+}
+
+.cat-bento-arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-neon-green, #22ff88);
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.cat-arrow-glyph {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cat-bento-card:hover .cat-bento-arrow {
+  transform: translateX(4px);
+  border-color: var(--color-neon-green, #22ff88);
+}
+
+.cat-bento-card:hover .cat-bento-arrow::before {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.cat-bento-card:hover .cat-arrow-glyph {
+  transform: translateX(2px);
+  color: #05160c;
+}
+
+.cat-bento-card:hover .cat-arrow-glyph svg {
+  color: #05160c;
+  stroke: #05160c;
+}
+
+/* 8th Card: SHOP ALL PRODUCTS Gold-to-Orange CTA Styling */
+.cat-theme-shopall {
+  color: #0b0b0f;
+}
+
+.cat-shopall-content .cat-bento-copy {
+  max-width: 82%;
+}
+
+.cat-shopall-content h3 {
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  color: #0b0b0f;
+  text-shadow: none;
+}
+
+.cat-shopall-content .cat-bento-desc {
+  color: rgba(11, 11, 15, 0.86);
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.cat-shopall-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: auto;
+}
+
+.cat-arrow-on-gold {
+  width: 48px;
+  height: 48px;
+  background: #0b0b0f;
+  border-color: rgba(11, 11, 15, 0.5);
+}
+
+/* ---------- Touch / No Tilt Override ---------- */
+.cat-bento-card.is-touch,
+.cat-bento-card.is-touch:hover {
+  transform: translateY(0);
+}
+
+/* ---------- Tablet Layout (2 columns, zero empty slots) ---------- */
+@media (max-width: 1060px) {
+  .categories-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(216px, auto);
+    gap: 18px;
+  }
+
+  .cat-area-protein {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+  }
+  .cat-area-performance {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .cat-area-health {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .cat-area-clothing {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .cat-area-shoes {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .cat-area-equipment {
+    grid-column: 1 / span 2;
+    grid-row: 4;
+  }
+  .cat-area-accessories {
+    grid-column: 1;
+    grid-row: 5;
+  }
+  .cat-area-shopall {
+    grid-column: 2;
+    grid-row: 5;
+  }
+
+  .cat-bento-card.is-large {
+    min-height: 270px;
+  }
+
+  .cat-bento-card.is-large .cat-cutout-primary {
+    width: 148px;
+    height: 148px;
+    bottom: 42px;
+  }
+
+  .cat-cutout-secondary {
+    right: 98px;
+    bottom: 64px;
+    width: 108px;
+    height: 108px;
+  }
+}
+
+/* ---------- Mobile Horizontal Snap-Scroll Carousel (tall cards, no horizontal page scroll) ---------- */
+@media (max-width: 680px) {
+  .categories-bento-grid {
+    display: flex;
+    flex-direction: row;
+    gap: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 4px 18px;
+    margin-inline: -4px;
+    scrollbar-width: none;
+  }
+
+  .categories-bento-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-bento-card,
+  .cat-bento-card.is-large,
+  .cat-bento-card.is-wide {
+    flex: 0 0 82%;
+    min-width: 268px;
+    max-width: 320px;
+    min-height: 332px;
+    scroll-snap-align: start;
+  }
+
+  .cat-bento-copy,
+  .cat-bento-card.is-large .cat-bento-copy,
+  .cat-bento-card.is-wide .cat-bento-copy {
+    max-width: 94%;
+  }
+
+  .cat-cutout-primary,
+  .cat-bento-card.is-large .cat-cutout-primary,
+  .cat-bento-card.is-wide .cat-cutout-primary {
+    width: 108px;
+    height: 108px;
+    right: 16px;
+    bottom: 86px;
+  }
+
+  .cat-subchips-row {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .cat-cutout-secondary {
+    display: none;
+  }
+}
+
+/* ---------- Reduced Motion Support ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cat-bento-card,
+  .cat-bento-card.is-revealed {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .cat-cutout-primary,
+  .cat-cutout-secondary {
+    animation: none !important;
+  }
+
+  .cat-bento-glare,
+  .cat-subchips-row,
+  .cat-bento-arrow,
+  .cat-bento-arrow::before,
+  .cat-arrow-glyph {
+    transition: none !important;
+  }
+}
+
+/* ---------- Keyframes (strictly transform) ---------- */
+@keyframes catIdleFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 18px) rotate(-7deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 18px) rotate(-5deg);
+  }
+}
+
+@keyframes catIdleFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 10px) rotate(10deg);
+  }
+  50% {
+    transform: translate3d(0, 7px, 10px) rotate(12deg);
+  }
+}

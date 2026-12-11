@@ -1,0 +1,134 @@
+.product-details-page {
+  padding: 28px 0 80px;
+}
+
+.pd-3col-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr 370px;
+  gap: 22px;
+  align-items: start;
+}
+
+.pd-info-col {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pd-top-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pd-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  line-height: 1.04;
+  text-transform: uppercase;
+}
+
+.pd-rating-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted-light);
+  flex-wrap: wrap;
+}
+
+.pd-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-dark);
+}
+
+.pd-stock {
+  margin-left: auto;
+  font-weight: 700;
+}
+.pd-stock.ok { color: #098e49; }
+.pd-stock.out { color: var(--color-red); }
+
+.pd-price-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.pd-price-now {
+  font-size: 1.9rem;
+  font-weight: 800;
+}
+
+.pd-price-mrp {
+  font-size: 1rem;
+  color: var(--text-muted-light);
+  text-decoration: line-through;
+}
+
+.pd-desc {
+  font-size: var(--fs-sm);
+  color: var(--text-muted-light);
+}
+
+.pd-variants {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pd-variant-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pd-buy-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pd-highlights {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: var(--fs-sm);
+}
+
+.pd-highlights li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pd-accordions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+@media (max-width: 1180px) {
+  .pd-3col-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pd-ai-col {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 780px) {
+  .pd-3col-layout {
+    grid-template-columns: 1fr;
+  }
+}
+

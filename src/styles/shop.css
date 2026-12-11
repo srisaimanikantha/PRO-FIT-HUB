@@ -1,0 +1,94 @@
+.shop-page {
+  padding: 32px 0 76px;
+}
+
+.shop-toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.shop-search {
+  min-width: 260px;
+}
+
+.shop-sort {
+  width: 195px;
+}
+
+.mobile-filter-btn {
+  display: none;
+}
+
+.indian-athlete-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.chips-label {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-purple);
+  margin-right: 4px;
+}
+
+.shop-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.shop-sidebar {
+  padding: 20px;
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.sidebar-top strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reset-btn {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--color-electric-blue);
+}
+
+@media (max-width: 960px) {
+  .shop-layout {
+    grid-template-columns: 1fr;
+  }
+  .mobile-filter-btn {
+    display: inline-flex;
+  }
+  .shop-sidebar {
+    display: none;
+    position: static;
+  }
+  .shop-sidebar.open {
+    display: flex;
+  }
+  .shop-search {
+    min-width: 100%;
+  }
+}
+

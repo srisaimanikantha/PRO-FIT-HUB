@@ -1,0 +1,122 @@
+.prod-img-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #f1f5f9;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.prod-img-empty {
+  color: #ffffff;
+}
+
+.prod-neutral-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 52px 14px 12px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.prod-neutral-fallback.compact {
+  padding: 6px;
+  gap: 0;
+}
+
+.prod-fallback-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: rgba(9, 10, 18, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+}
+
+.prod-neutral-fallback.compact .prod-fallback-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.prod-fallback-brand {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  max-width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prod-fallback-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 92%;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.prod-fallback-tag {
+  margin-top: auto;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(9, 10, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f8fafc;
+}
+
+.prod-img-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.prod-img-el {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.42s var(--ease);
+  position: relative;
+  z-index: 2;
+}
+
+.prod-img-el.prod-img-contain {
+  object-fit: contain;
+  object-position: center center;
+}
+
+.prod-img-el.prod-img-cover-top {
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.prod-img-el.prod-img-cover-bottom {
+  object-fit: cover;
+  object-position: center 60%;
+}
+
+.prod-img-el.ready {
+  opacity: 1;
+}

@@ -1,0 +1,440 @@
+/* =========================================================================
+   POWER ROLL — Two-Row Protein & Creatine Infinite Showcase at Hero Bottom
+   Animates ONLY transform. Supports hover/focus pause, scroll speed boost & A11y.
+   ========================================================================= */
+
+.power-roll {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  margin-top: auto;
+  padding: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 11, 18, 0.72) 0%,
+    rgba(8, 9, 14, 0.92) 100%
+  );
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+
+.pr-rows-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  row-gap: clamp(14px, 1.6vw, 28px);
+  padding: clamp(8px, 1vw, 14px) 0;
+}
+
+.pr-rows-stack::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #ffd54a 35%,
+    #ffd54a 65%,
+    transparent 100%
+  );
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+/* Gold glow line along the top edge */
+.pr-top-glow-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(124, 58, 237, 0.45) 0%,
+    #ffd54a 32%,
+    #fff3b0 50%,
+    #ff8a00 68%,
+    rgba(6, 229, 255, 0.45) 100%
+  );
+  box-shadow: 0 0 16px rgba(255, 213, 74, 0.7), 0 0 32px rgba(255, 138, 0, 0.38);
+  pointer-events: none;
+}
+
+/* Soft fade masks on left and right edges; fixed row height keeps glow & hover cleanly inside */
+.pr-row {
+  position: relative;
+  width: 100%;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding-block: 4px;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+}
+
+.pr-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.pr-track-left {
+  animation: prScrollLeft 40s linear infinite;
+}
+
+.pr-track-right {
+  animation: prScrollRight 40s linear infinite;
+}
+
+/* Pause on hover, focus-within, or offscreen/tab hidden */
+.pr-row:hover .pr-track,
+.pr-row:focus-within .pr-track,
+.power-roll.pr-paused .pr-track {
+  animation-play-state: paused;
+}
+
+.pr-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 12px;
+  flex-shrink: 0;
+}
+
+/* ---------- Product Glass Chips (Thin Gradient Border + Hover Lift/Glow) ---------- */
+.pr-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 52px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 13px;
+  background: rgba(18, 20, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease,
+    border-color 0.22s ease;
+  will-change: transform;
+}
+
+.pr-chip-protein {
+  border-color: rgba(139, 92, 246, 0.45);
+  background: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.18) 0%,
+    rgba(37, 99, 235, 0.14) 55%,
+    rgba(16, 18, 28, 0.88) 100%
+  );
+}
+
+.pr-chip-creatine {
+  border-color: rgba(255, 167, 38, 0.45);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 122, 26, 0.18) 0%,
+    rgba(255, 213, 74, 0.14) 55%,
+    rgba(16, 18, 28, 0.88) 100%
+  );
+}
+
+.pr-chip:hover {
+  transform: translateY(-3px);
+}
+
+.pr-chip-protein:hover {
+  border-color: #38bdf8;
+  box-shadow: 0 8px 22px rgba(124, 58, 237, 0.45), 0 0 18px rgba(37, 99, 235, 0.35);
+}
+
+.pr-chip-creatine:hover {
+  border-color: #ffd54a;
+  box-shadow: 0 8px 22px rgba(255, 138, 0, 0.42), 0 0 18px rgba(255, 213, 74, 0.35);
+}
+
+.pr-chip:focus-visible,
+.pr-view-all:focus-visible {
+  outline: 2px solid #06e5ff;
+  outline-offset: 2px;
+  box-shadow: 0 0 16px rgba(6, 229, 255, 0.65);
+}
+
+/* Thumbnail (44x44 light backdrop, object-fit contain, never blank white) */
+.pr-chip-media {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #f1f5f9;
+  display: block;
+}
+
+.pr-chip-thumb {
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  background: #f8fafc;
+}
+
+.pr-chip-thumb .prod-img-el {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pr-chip-thumb.prod-img-empty {
+  background: transparent;
+}
+
+/* Info */
+.pr-chip-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  max-width: 158px;
+}
+
+.pr-chip-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pr-chip-brand {
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pr-chip-badge {
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.pr-chip-badge.badge-disc {
+  background: rgba(255, 59, 78, 0.9);
+  color: #ffffff;
+}
+
+.pr-chip-badge.badge-best {
+  background: rgba(255, 213, 74, 0.92);
+  color: #0b0b0f;
+}
+
+.pr-chip-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.pr-chip-price {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #22ff88;
+  padding-left: 6px;
+  white-space: nowrap;
+}
+
+/* ---------- Divider Display Typography ("PROTEIN POWER" / "CREATINE POWER") ---------- */
+.pr-divider-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pr-word-protein span {
+  background: linear-gradient(90deg, #c084fc 0%, #60a5fa 55%, #06e5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.45));
+}
+
+.pr-word-creatine span {
+  background: linear-gradient(90deg, #ff7a1a 0%, #ffd54a 60%, #fff3b0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 138, 0, 0.45));
+}
+
+/* ---------- "VIEW ALL PROTEIN" / "VIEW ALL CREATINE" Pills ---------- */
+.pr-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pr-view-protein {
+  background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+  color: #ffffff;
+  border: 1px solid rgba(167, 139, 250, 0.7);
+  box-shadow: 0 0 16px rgba(124, 58, 237, 0.45);
+}
+
+.pr-view-creatine {
+  background: linear-gradient(135deg, #ff8a00 0%, #ffd54a 100%);
+  color: #0b0b0f;
+  border: 1px solid rgba(255, 243, 176, 0.75);
+  box-shadow: 0 0 16px rgba(255, 167, 38, 0.45);
+}
+
+.pr-view-all:hover {
+  transform: translateY(-2px);
+}
+
+/* ---------- Mobile Sizing (gap: 10px, row height: 52px) ---------- */
+@media (max-width: 767px) {
+  .pr-rows-stack {
+    row-gap: 10px;
+    padding: 8px 0;
+  }
+
+  .pr-row {
+    height: 52px;
+    padding-block: 3px;
+  }
+
+  .pr-chip {
+    height: 42px;
+    padding: 3px 10px 3px 4px;
+    border-radius: 11px;
+    gap: 7px;
+  }
+
+  .pr-chip-media,
+  .pr-chip-thumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+  }
+
+  .pr-chip-info {
+    max-width: 122px;
+  }
+
+  .pr-chip-brand,
+  .pr-chip-badge {
+    display: none;
+  }
+
+  .pr-chip-name {
+    font-size: 0.74rem;
+  }
+
+  .pr-chip-price {
+    font-size: 0.92rem;
+  }
+
+  .pr-divider-word {
+    font-size: 1.05rem;
+    padding: 0 4px;
+  }
+
+  .pr-view-all {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}
+
+/* ---------- Reduced Motion: Static Row with Manual Horizontal Scroll ---------- */
+.power-roll.pr-reduced .pr-row {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: none;
+  mask-image: none;
+  padding-inline: 16px;
+}
+
+.power-roll.pr-reduced .pr-track {
+  animation: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-row {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: none;
+    mask-image: none;
+    padding-inline: 16px;
+  }
+
+  .pr-track {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- Seamless Loop Keyframes (strictly transform) ---------- */
+@keyframes prScrollLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes prScrollRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}

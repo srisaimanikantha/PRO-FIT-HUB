@@ -1,0 +1,760 @@
+/* ==========================================================================
+   PRO-FIT HUB — Featured Product Spotlight (Hero Right Column)
+   Layered 3D spin carousel, circular glow platform, synced info tag,
+   and 4 corner satellite products. Pure CSS transforms & opacity.
+   ========================================================================== */
+
+.fs-stage {
+  position: relative;
+  z-index: var(--z-hero-stage, 5);
+  width: clamp(260px, 32vw, 560px);
+  max-width: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 16px);
+  user-select: none;
+  isolation: isolate;
+}
+
+.fs-arena-canvas {
+  position: relative;
+  width: 100%;
+  height: clamp(290px, 30vw, 450px);
+  perspective: 1100px;
+}
+
+/* ---------- Faint Outlined Category Typography Behind Centerpiece ---------- */
+.fs-bg-word-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+.fs-bg-word {
+  font-family: var(--font-display, 'Bebas Neue', 'Barlow Condensed', sans-serif);
+  font-size: clamp(3.6rem, 6.2vw, 6.8rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--fs-accent, #a855f7);
+  opacity: 0.08;
+  white-space: nowrap;
+  transform: translate3d(
+    calc(var(--nx, 0) * -14px),
+    calc(var(--ny, 0) * -14px),
+    0
+  );
+  animation: fsWordReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fsWordReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 0.08;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* ---------- Main Centerpiece Product + Glowing Platform ---------- */
+.fs-main-anchor {
+  position: absolute;
+  left: 38%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(165px, 18vw, 265px);
+  height: clamp(190px, 21vw, 310px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 4;
+}
+
+/* Parallax outer wrapper (--nx is [-0.5, 0.5], * 24px => max +-12px travel) */
+.fs-main-parallax {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transform: translate3d(
+    calc(var(--nx, 0) * 24px),
+    calc(var(--ny, 0) * 24px),
+    0
+  );
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Entrance scale-in rising off the platform */
+.fs-main-entrance {
+  position: relative;
+  width: clamp(150px, 16vw, 240px);
+  height: clamp(150px, 16vw, 240px);
+  display: grid;
+  place-items: center;
+  animation: fsHeroRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+@keyframes fsHeroRise {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.76);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Gentle 8px idle hover float */
+.fs-main-float {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: fsFloatIdle 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes fsFloatIdle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.fs-main-slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.fs-main-slide--enter {
+  animation: fsSpinInBounce 0.68s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+}
+
+.fs-main-slide--static {
+  opacity: 1;
+  transform: none;
+}
+
+.fs-main-slide--exit {
+  pointer-events: none;
+  animation: fsSpinOutFade 0.44s cubic-bezier(0.4, 0, 0.7, 1) both;
+}
+
+@keyframes fsSpinInBounce {
+  0% {
+    opacity: 0;
+    transform: rotateY(-108deg) scale(0.74);
+  }
+  72% {
+    opacity: 1;
+    transform: rotateY(10deg) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes fsSpinOutFade {
+  0% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotateY(112deg) scale(0.72);
+  }
+}
+
+.fs-main-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  outline: none;
+  cursor: pointer;
+}
+
+.fs-main-link:focus-visible {
+  box-shadow: 0 0 0 3px #00e5ff, 0 0 24px rgba(0, 229, 255, 0.7);
+}
+
+.fs-cutout-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.58))
+    drop-shadow(0 0 22px var(--fs-glow, rgba(168, 85, 247, 0.55)));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fs-main-link:hover .fs-cutout-img,
+.fs-main-link:focus-visible .fs-cutout-img {
+  transform: scale(1.05);
+}
+
+/* Fallback Glossy Circular Disc when no transparent cutout is available */
+.fs-disc {
+  width: 90%;
+  height: 90%;
+  border-radius: 50%;
+  padding: 12%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #f1f5f9 58%, #cbd5e1 100%);
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 6px 14px rgba(255, 255, 255, 0.9),
+    inset 0 -10px 18px rgba(15, 23, 42, 0.16),
+    0 16px 32px rgba(0, 0, 0, 0.45),
+    0 0 28px var(--fs-glow, rgba(168, 85, 247, 0.55));
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fs-main-link:hover .fs-disc,
+.fs-main-link:focus-visible .fs-disc {
+  transform: scale(1.05);
+}
+
+.fs-disc-img {
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+}
+
+/* ---------- Soft Mirrored Reflection Below Main Product ---------- */
+.fs-reflection {
+  width: clamp(110px, 12vw, 175px);
+  height: clamp(32px, 3.6vw, 48px);
+  margin-top: -10px;
+  pointer-events: none;
+  opacity: 0.28;
+  transform: scaleY(-0.48);
+  filter: blur(2px);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 88%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 88%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.fs-reflection-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fs-reflection-disc {
+  width: 78%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.65), transparent 72%);
+}
+
+/* ---------- Glowing Circular Platform ---------- */
+.fs-platform {
+  position: relative;
+  width: clamp(150px, 16vw, 236px);
+  height: clamp(34px, 3.6vw, 52px);
+  margin-top: -8px;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.fs-platform-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.22) 0%,
+    var(--fs-glow, rgba(168, 85, 247, 0.45)) 48%,
+    rgba(10, 12, 22, 0.8) 76%,
+    transparent 100%
+  );
+  border: 1.5px solid var(--fs-accent, #a855f7);
+  box-shadow:
+    0 0 24px var(--fs-glow, rgba(168, 85, 247, 0.55)),
+    inset 0 2px 10px rgba(255, 255, 255, 0.3);
+  animation: fsPlatformPulse 3.2s ease-in-out infinite;
+}
+
+.fs-platform-core {
+  width: 68%;
+  height: 52%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.04) 72%,
+    transparent
+  );
+}
+
+@keyframes fsPlatformPulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+/* ---------- Synced Slim Glass Info Tag ---------- */
+.fs-info-tag {
+  position: absolute;
+  right: 1.5%;
+  top: calc(clamp(290px, 30vw, 450px) * 0.5);
+  transform: translateY(-50%);
+  width: clamp(158px, 14.5vw, 214px);
+  padding: clamp(10px, 1vw, 14px);
+  border-radius: 16px;
+  background: rgba(15, 19, 34, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.45),
+    0 0 20px -6px var(--fs-glow, rgba(168, 85, 247, 0.5));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 6;
+  animation: fsTagFade 0.35s ease-out both;
+}
+
+@keyframes fsTagFade {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-50% + 6px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+
+.fs-tag-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fs-tag-brand {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fs-accent, #06e5ff);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-tag-discount {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff6a00, #ff2d2d);
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.fs-tag-name {
+  margin: 0;
+  font-size: clamp(0.78rem, 0.88vw, 0.92rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fs-tag-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.fs-tag-price {
+  font-family: var(--font-display, 'Bebas Neue', sans-serif);
+  font-size: clamp(1rem, 1.2vw, 1.28rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.fs-shop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #39ff14;
+  color: #06101f;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 0 14px rgba(57, 255, 20, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fs-shop-btn:hover,
+.fs-shop-btn:focus-visible {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 0 20px rgba(57, 255, 20, 0.72);
+  outline: none;
+}
+
+/* ---------- 4 Corner Floating Satellite Products ---------- */
+.fs-sat {
+  position: absolute;
+  z-index: 3;
+  animation: fsSatFlyIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--sat-delay, 0.15s) both;
+}
+
+/* Corners carefully clear of main centerpiece (38%, 50%) and info-tag (right, mid) */
+.fs-sat--0 {
+  top: 4%;
+  left: 3%;
+  --sat-delay: 0.16s;
+  --sat-float-dur: 5.2s;
+  --sat-tilt: -7deg;
+}
+
+.fs-sat--1 {
+  top: 3%;
+  right: 7%;
+  --sat-delay: 0.28s;
+  --sat-float-dur: 5.8s;
+  --sat-tilt: 7deg;
+}
+
+.fs-sat--2 {
+  bottom: 4%;
+  left: 4%;
+  --sat-delay: 0.4s;
+  --sat-float-dur: 6.1s;
+  --sat-tilt: 6deg;
+}
+
+.fs-sat--3 {
+  bottom: 3%;
+  right: 7%;
+  --sat-delay: 0.52s;
+  --sat-float-dur: 5.5s;
+  --sat-tilt: -6deg;
+}
+
+@keyframes fsSatFlyIn {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 24px max desktop parallax (--nx is [-0.5, 0.5], * 48px => max +-24px) */
+.fs-sat-parallax {
+  transform: translate3d(
+    calc(var(--nx, 0) * 48px),
+    calc(var(--ny, 0) * 48px),
+    0
+  );
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.fs-sat-drift {
+  animation: fsSatDrift var(--sat-float-dur, 5.5s) ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes fsSatDrift {
+  0%,
+  100% {
+    transform: translateY(0) rotateY(calc(var(--sat-tilt, 6deg) * -1)) rotateZ(-2deg);
+  }
+  50% {
+    transform: translateY(-9px) rotateY(var(--sat-tilt, 6deg)) rotateZ(2deg);
+  }
+}
+
+.fs-sat-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(54px, 5vw, 82px);
+  height: clamp(54px, 5vw, 82px);
+  border-radius: 50%;
+  outline: none;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fs-sat-link:hover,
+.fs-sat-link:focus-visible {
+  transform: scale(1.1);
+}
+
+.fs-sat-link:focus-visible {
+  box-shadow: 0 0 0 2.5px #00e5ff, 0 0 18px rgba(0, 229, 255, 0.7);
+}
+
+.fs-sat-cutout {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 14px var(--sat-glow, rgba(57, 255, 20, 0.6)));
+}
+
+.fs-sat-disc {
+  width: 92%;
+  height: 92%;
+  border-radius: 50%;
+  padding: 14%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #eef2f7 62%, #cbd5e1 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 10px 18px rgba(0, 0, 0, 0.42),
+    0 0 16px var(--sat-glow, rgba(57, 255, 20, 0.58));
+  overflow: hidden;
+}
+
+.fs-sat-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(11, 15, 28, 0.94);
+  border: 1px solid var(--sat-accent, #00e5ff);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 12;
+}
+
+.fs-sat-link:hover .fs-sat-tooltip,
+.fs-sat-link:focus-visible .fs-sat-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- Clickable Dot Indicators ---------- */
+.fs-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 6;
+}
+
+.fs-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: width 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.fs-dot:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.fs-dot--active {
+  width: 26px;
+  background: var(--dot-color, #39ff14);
+  border-color: transparent;
+  box-shadow: 0 0 12px var(--dot-glow, rgba(57, 255, 20, 0.7));
+}
+
+.fs-dot:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: 2px;
+}
+
+/* ---------- Pause Animations Off-Screen / Hidden Tab ---------- */
+.fs-stage.is-paused .fs-main-float,
+.fs-stage.is-paused .fs-platform-ring,
+.fs-stage.is-paused .fs-sat-drift {
+  animation-play-state: paused;
+}
+
+/* ---------- Touch Devices: Disable Mouse Parallax ---------- */
+@media (hover: none), (pointer: coarse) {
+  .fs-main-parallax,
+  .fs-sat-parallax,
+  .fs-bg-word {
+    transform: none !important;
+  }
+}
+
+/* ---------- Tablet (<= 1023px): Stacked Hero Column Adjustment ---------- */
+@media (max-width: 1023px) {
+  .fs-stage {
+    width: clamp(280px, 68vw, 480px);
+  }
+
+  .fs-arena-canvas {
+    height: clamp(270px, 46vw, 370px);
+  }
+
+  .fs-main-anchor {
+    left: 36%;
+  }
+
+  .fs-info-tag {
+    top: calc(clamp(270px, 46vw, 370px) * 0.5);
+    width: clamp(160px, 32vw, 200px);
+  }
+}
+
+/* ---------- Mobile (<= 767px): Center Main Product, Stack Info Tag Below ---------- */
+@media (max-width: 767px) {
+  .fs-stage {
+    width: min(100%, 360px);
+    gap: 10px;
+  }
+
+  .fs-arena-canvas {
+    height: 230px;
+  }
+
+  .fs-main-anchor {
+    left: 50%;
+    top: 52%;
+    width: 175px;
+    height: 196px;
+  }
+
+  .fs-main-entrance {
+    width: 152px;
+    height: 152px;
+  }
+
+  .fs-bg-word {
+    font-size: clamp(2.8rem, 13vw, 4rem);
+  }
+
+  .fs-sat--0 {
+    top: 6%;
+    left: 4%;
+  }
+
+  .fs-sat--1 {
+    top: 6%;
+    right: 4%;
+  }
+
+  .fs-sat-link {
+    width: 56px;
+    height: 56px;
+  }
+
+  .fs-info-tag {
+    position: relative;
+    right: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    max-width: 320px;
+    animation-name: fsTagFadeMobile;
+  }
+
+  @keyframes fsTagFadeMobile {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ---------- Reduced Motion: Static Slide, No Spin/Float/Parallax ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fs-main-entrance,
+  .fs-main-float,
+  .fs-main-slide--enter,
+  .fs-main-slide--exit,
+  .fs-platform-ring,
+  .fs-sat,
+  .fs-sat-drift,
+  .fs-bg-word,
+  .fs-info-tag {
+    animation: none !important;
+  }
+
+  .fs-main-parallax,
+  .fs-sat-parallax,
+  .fs-bg-word {
+    transform: none !important;
+  }
+}

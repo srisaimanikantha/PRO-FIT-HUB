@@ -1,0 +1,397 @@
+/* =========================================================================
+   POWER CURSOR — Unique Desktop Context-Aware Cursor (Transform + Opacity ONLY)
+   Activated ONLY when (hover: hover) and (pointer: fine) and cursor moved.
+   ========================================================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  html.pc-hide-system-cursor:not(.pc-system-override),
+  html.pc-hide-system-cursor:not(.pc-system-override) body,
+  html.pc-hide-system-cursor:not(.pc-system-override) a,
+  html.pc-hide-system-cursor:not(.pc-system-override) button,
+  html.pc-hide-system-cursor:not(.pc-system-override) [role="button"],
+  html.pc-hide-system-cursor:not(.pc-system-override) label {
+    cursor: none !important;
+  }
+
+  /* Always preserve system I-beam / pointer in forms, admin tables/forms, checkout & invoices */
+  html.pc-hide-system-cursor input,
+  html.pc-hide-system-cursor textarea,
+  html.pc-hide-system-cursor select,
+  html.pc-hide-system-cursor [contenteditable="true"],
+  html.pc-hide-system-cursor .admin-page,
+  html.pc-hide-system-cursor .admin-page *,
+  html.pc-hide-system-cursor .invoice-page,
+  html.pc-hide-system-cursor .invoice-page * {
+    cursor: auto !important;
+  }
+
+  html.pc-hide-system-cursor input[type="text"],
+  html.pc-hide-system-cursor input[type="email"],
+  html.pc-hide-system-cursor input[type="password"],
+  html.pc-hide-system-cursor input[type="number"],
+  html.pc-hide-system-cursor input[type="search"],
+  html.pc-hide-system-cursor input[type="tel"],
+  html.pc-hide-system-cursor textarea {
+    cursor: text !important;
+  }
+}
+
+.pc-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cursor, 2000);
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.18s ease;
+}
+
+.pc-layer.is-hidden {
+  opacity: 0;
+}
+
+/* Soft Hero Spotlight following cursor behind text */
+.pc-hero-spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 380px;
+  height: 380px;
+  margin-left: -190px;
+  margin-top: -190px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(6, 229, 255, 0.2) 0%,
+    rgba(255, 122, 26, 0.14) 46%,
+    transparent 74%
+  );
+  filter: blur(28px);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.pc-hero-spotlight.is-on {
+  opacity: 0.9;
+}
+
+/* 1. Core 8px Neon Green Dot */
+.pc-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--color-neon-green, #22ff88);
+  box-shadow: 0 0 12px rgba(34, 255, 136, 0.9), 0 0 22px rgba(6, 229, 255, 0.45);
+  will-change: transform, opacity;
+  transition: opacity 0.16s ease, transform 0.08s ease;
+}
+
+/* 2. Morphing Ring Wrapper (follows via lerp + velocity stretch) */
+.pc-ring-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+}
+
+.pc-ring-bubble {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+
+/* Ring outline uses difference blend mode to stay sharp on both light silver & dark hero */
+.pc-ring-outline {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, #ffd54a 0%, #ff7a1a 50%, #06e5ff 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+
+.pc-ring-fill {
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.pc-ring-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Idle Heartbeat after 2s */
+.pc-ring-track.is-idle .pc-ring-bubble {
+  animation: pcIdlePulse 1.8s ease-in-out infinite;
+}
+
+/* Mouse Press Feel */
+.pc-ring-track.is-pressed .pc-ring-bubble {
+  transform: scale(0.8) !important;
+}
+
+/* Context-Aware Shapes (transform + opacity morphing cleanly) */
+.pc-ring-track[data-mode='view'] .pc-ring-bubble {
+  transform: scale(2); /* 36 * 2 = 72px glass bubble */
+}
+.pc-ring-track[data-mode='view'] .pc-ring-fill {
+  opacity: 1;
+  background: rgba(11, 14, 28, 0.82);
+  border: 1px solid rgba(6, 229, 255, 0.65);
+}
+.pc-ring-track[data-mode='view'] .pc-ring-content {
+  opacity: 1;
+  transform: scale(0.54);
+  color: #06e5ff;
+}
+
+.pc-ring-track[data-mode='cart'] .pc-ring-bubble {
+  transform: scale(1.65);
+}
+.pc-ring-track[data-mode='cart'] .pc-ring-fill {
+  opacity: 1;
+  background: linear-gradient(135deg, rgba(34, 255, 136, 0.92), rgba(0, 217, 143, 0.94));
+}
+.pc-ring-track[data-mode='cart'] .pc-ring-content {
+  opacity: 1;
+  transform: scale(0.68);
+  color: #05160c;
+}
+
+.pc-ring-track[data-mode='wishlist'] .pc-ring-bubble {
+  transform: scale(1.5);
+}
+.pc-ring-track[data-mode='wishlist'] .pc-ring-fill {
+  opacity: 1;
+  background: rgba(236, 72, 153, 0.88);
+}
+.pc-ring-track[data-mode='wishlist'] .pc-ring-content {
+  opacity: 1;
+  transform: scale(0.74);
+  color: #ffffff;
+}
+
+.pc-ring-track[data-mode='interactive'] .pc-ring-bubble {
+  transform: scale(1.55); /* ~56px soft gradient */
+}
+.pc-ring-track[data-mode='interactive'] .pc-ring-fill {
+  opacity: 0.42;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.65), rgba(6, 229, 255, 0.65));
+}
+
+.pc-ring-track[data-mode='drag'] .pc-ring-bubble {
+  transform: scale(1.9);
+}
+.pc-ring-track[data-mode='drag'] .pc-ring-fill {
+  opacity: 1;
+  background: rgba(11, 14, 28, 0.86);
+  border: 1px solid rgba(255, 213, 74, 0.72);
+}
+.pc-ring-track[data-mode='drag'] .pc-ring-content {
+  opacity: 1;
+  transform: scale(0.52);
+  color: #ffd54a;
+}
+
+.pc-ring-track[data-mode='pause'] .pc-ring-bubble {
+  transform: scale(1.8);
+}
+.pc-ring-track[data-mode='pause'] .pc-ring-fill {
+  opacity: 1;
+  background: rgba(11, 14, 28, 0.86);
+  border: 1px solid rgba(255, 122, 26, 0.75);
+}
+.pc-ring-track[data-mode='pause'] .pc-ring-content {
+  opacity: 1;
+  transform: scale(0.56);
+  color: #ffd54a;
+}
+
+.pc-ring-track[data-mode='disabled'] .pc-ring-bubble {
+  transform: scale(1.25);
+}
+.pc-ring-track[data-mode='disabled'] .pc-ring-outline {
+  background: #64748b;
+  mix-blend-mode: normal;
+}
+.pc-ring-track[data-mode='disabled'] .pc-ring-fill {
+  opacity: 0.85;
+  background: rgba(51, 65, 85, 0.82);
+}
+.pc-ring-track[data-mode='disabled'] .pc-ring-content {
+  opacity: 1;
+  transform: scale(0.75);
+  color: #e2e8f0;
+}
+
+/* 3. Pooled Comet Trail Sparks (12 fixed DOM elements) */
+.pc-trail-spark {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.pc-trail-spark.gold {
+  background: #ffd54a;
+  box-shadow: 0 0 10px #ffd54a, 0 0 18px rgba(255, 122, 26, 0.7);
+}
+
+.pc-trail-spark.cyan {
+  background: #06e5ff;
+  box-shadow: 0 0 10px #06e5ff, 0 0 18px rgba(124, 58, 237, 0.65);
+}
+
+/* Click Shockwave Rings & 8 Pooled Burst Sparks */
+.pc-ripple {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 50%;
+  border: 2px solid #06e5ff;
+  box-shadow: 0 0 16px rgba(6, 229, 255, 0.5);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.pc-ripple.is-active {
+  animation: pcRipple 0.4s cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+}
+
+.pc-ripple.is-dbl.is-active {
+  border-color: #ffd54a;
+  animation: pcRippleBig 0.56s cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
+}
+
+.pc-burst-spark {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.pc-fly-dumbbell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin-left: -12px;
+  margin-top: -12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #22ff88;
+  text-shadow: 0 0 10px rgba(34, 255, 136, 0.8);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@keyframes pcIdlePulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes pcRipple {
+  0% {
+    opacity: 0.9;
+    transform: translate3d(var(--rx, 0px), var(--ry, 0px), 0) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--rx, 0px), var(--ry, 0px), 0) scale(2.8);
+  }
+}
+
+@keyframes pcRippleBig {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(var(--rx, 0px), var(--ry, 0px), 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--rx, 0px), var(--ry, 0px), 0) scale(5.2);
+  }
+}
+
+/* Reduced Motion: simple dot and ring, instant size change, no trail/sparks/stretch/spotlight */
+.pc-layer.is-reduced .pc-ring-track.is-idle .pc-ring-bubble {
+  animation: none !important;
+}
+
+.pc-layer.is-reduced .pc-ring-bubble,
+.pc-layer.is-reduced .pc-ring-fill,
+.pc-layer.is-reduced .pc-ring-content {
+  transition: none !important;
+}
+
+.pc-layer.is-reduced .pc-trail-spark,
+.pc-layer.is-reduced .pc-hero-spotlight,
+.pc-layer.is-reduced .pc-burst-spark,
+.pc-layer.is-reduced .pc-fly-dumbbell,
+.pc-layer.is-reduced .pc-ripple {
+  display: none !important;
+}
