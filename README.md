@@ -34,7 +34,7 @@ npm run dev
 ## Manual Assets You Can Download & Replace
 Currently, all 132 products and the male athlete hero use clean generated temporary SVG visuals (`public/images/products/*.svg` and `public/characters/athlete-hero.svg`).
 
-### 1. Hero Character & 3D GLB Models
+### 1. 3D GLB Models
 - **Realistic Male Athlete Cutout (Optional Hero Upgrade):** Download or export a transparent cutout of a muscular male athlete (`.png` / `.webp`) and save it at:
   `public/characters/athlete-hero.png` (or `public/characters/athlete-hero.webp`).
   *(When omitted, the Hero automatically displays the animated **Gym Power Stage** with Olympic barbell lift loop, spinning 20 KG plates, kettlebell swing, ECG heartbeat, and rep counter HUD—no placeholder instructions appear on the live storefront.)*
